@@ -13,15 +13,54 @@ import {
 
 const PRODUCTS_COLLECTION = "products";
 const MAX_IMAGE_CHARS = 750000;
+const ADMITAD_META_NAME = "mitgo-verification";
+const ADMITAD_META_CONTENT = "05435d05-e408-40aa-9873-338d829d0351";
 
 const emptyForm = {
   title: "",
   category: "CLOTHES",
   subLabel: "",
+  storeName: "",
   details: "",
   imageUrl: "",
   productUrl: "",
 };
+
+const QUICK_TAGS = [
+  "Indian Wear",
+  "Tops",
+  "Pants",
+  "Jewellery",
+  "Purses",
+  "Watches",
+  "Sunglasses",
+];
+
+function detectStoreLabel(url = "", customStore = "") {
+  if (customStore && customStore.trim()) {
+    return customStore.trim().toUpperCase();
+  }
+  const lower = url.toLowerCase();
+  if (lower.includes("myntra")) return "MYNTRA";
+  if (lower.includes("savana")) return "SAVANA";
+  if (lower.includes("amazon") || lower.includes("amzn")) return "AMAZON";
+  if (lower.includes("ajio")) return "AJIO";
+  if (lower.includes("nykaa")) return "NYKAA";
+  if (lower.includes("meesho")) return "MEESHO";
+  if (lower.includes("flipkart")) return "FLIPKART";
+  if (lower.includes("admitad") || lower.includes("mitgo") || lower.includes("gdeslon")) {
+    return "PARTNER STORE";
+  }
+  return "PARTNER STORE";
+}
+
+function normalizeCategory(cat = "") {
+  const upper = String(cat).toUpperCase();
+  if (upper === "JEWELLERY" || upper === "JEWELRY" || upper === "ACCESSORIES") {
+    return "ACCESSORIES";
+  }
+  return "CLOTHES";
+}
 
 function compressImageFile(file) {
   return new Promise((resolve, reject) => {
@@ -31,7 +70,7 @@ function compressImageFile(file) {
       const img = new Image();
       img.onerror = () => reject(new Error("Please select a valid image file."));
       img.onload = () => {
-        const maxSide = 900;
+        const maxSide = 850;
         let { width, height } = img;
 
         if (width > maxSide || height > maxSide) {
@@ -83,18 +122,18 @@ function HexEmblem({ size = 34 }) {
     >
       <polygon
         points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5"
-        stroke="#C5A267"
-        strokeWidth="1.4"
-        fill="#FFFDF9"
+        stroke="#C59B5F"
+        strokeWidth="1.6"
+        fill="#FFF5F7"
       />
       <polygon
         points="24,9 36.8,16.5 36.8,31.5 24,39 11.2,31.5 11.2,16.5"
-        stroke="#DFC79A"
-        strokeWidth="1"
+        stroke="#DFBE8D"
+        strokeWidth="1.1"
         fill="none"
       />
-      <circle cx="24" cy="24" r="5" stroke="#C5A267" strokeWidth="1.2" />
-      <circle cx="24" cy="24" r="1.8" fill="#C5A267" />
+      <circle cx="24" cy="24" r="5" stroke="#6D1B3B" strokeWidth="1.3" />
+      <circle cx="24" cy="24" r="2" fill="#6D1B3B" />
     </svg>
   );
 }
@@ -102,8 +141,8 @@ function HexEmblem({ size = 34 }) {
 const css = {
   page: {
     minHeight: "100vh",
-    backgroundColor: "#FAF7F2",
-    color: "#1C1917",
+    backgroundColor: "#FDF7F8",
+    color: "#23141B",
     fontFamily: "Georgia, 'Times New Roman', serif",
     display: "flex",
     flexDirection: "column",
@@ -117,49 +156,76 @@ const css = {
   },
   header: {
     backgroundColor: "#FFFFFF",
-    borderBottom: "1px solid #EFECE6",
-    padding: "16px 16px 14px",
+    borderBottom: "1px solid #F2DCE3",
+    padding: "12px 14px",
     width: "100%",
     boxSizing: "border-box",
+    position: "sticky",
+    top: 0,
+    zIndex: 30,
+    boxShadow: "0 4px 18px rgba(109, 27, 59, 0.05)",
   },
   headerInner: {
-    maxWidth: "960px",
+    maxWidth: "1040px",
     margin: "0 auto",
     width: "100%",
     boxSizing: "border-box",
   },
+  topBar: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "10px",
+    marginBottom: "10px",
+  },
   brandRow: {
     display: "flex",
     alignItems: "center",
-    gap: "12px",
-    marginBottom: "14px",
+    gap: "10px",
+    minWidth: 0,
   },
   brandTitle: {
     margin: 0,
-    fontSize: "17px",
-    letterSpacing: "0.22em",
-    fontWeight: 500,
-    color: "#1C1917",
+    fontSize: "15px",
+    letterSpacing: "0.18em",
+    fontWeight: 600,
+    color: "#6D1B3B",
     textTransform: "uppercase",
+    whiteSpace: "nowrap",
   },
   brandSub: {
     margin: "2px 0 0",
-    fontSize: "10px",
-    letterSpacing: "0.26em",
-    color: "#8C8275",
+    fontSize: "9px",
+    letterSpacing: "0.22em",
+    color: "#9E6B7E",
     textTransform: "uppercase",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  },
+  topLoginBtn: {
+    backgroundColor: "#6D1B3B",
+    color: "#FFF9FA",
+    border: "1px solid #6D1B3B",
+    borderRadius: "999px",
+    padding: "7px 13px",
+    fontSize: "10px",
+    fontWeight: 600,
+    letterSpacing: "0.14em",
+    textTransform: "uppercase",
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+    flexShrink: 0,
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   searchBarBox: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: "10px",
-    backgroundColor: "#FFFFFF",
-    border: "1px solid #E6E1D8",
+    gap: "8px",
+    backgroundColor: "#FFF9FA",
+    border: "1px solid #EBD0D8",
     borderRadius: "999px",
-    padding: "10px 16px",
-    marginBottom: "12px",
+    padding: "8px 14px",
+    marginBottom: "10px",
     width: "100%",
     boxSizing: "border-box",
   },
@@ -170,14 +236,14 @@ const css = {
     border: "none",
     outline: "none",
     backgroundColor: "transparent",
-    color: "#1C1917",
-    fontSize: "14px",
+    color: "#23141B",
+    fontSize: "13px",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
   },
   countText: {
-    fontSize: "12px",
-    color: "#8C8275",
+    fontSize: "11px",
+    color: "#8C5A6E",
     whiteSpace: "nowrap",
     flexShrink: 0,
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -185,79 +251,108 @@ const css = {
   pillRow: {
     display: "flex",
     flexWrap: "wrap",
-    gap: "8px",
+    gap: "6px",
     width: "100%",
   },
   pillActive: {
-    backgroundColor: "#1F1D1B",
+    backgroundColor: "#6D1B3B",
     color: "#FFFFFF",
-    border: "1px solid #1F1D1B",
+    border: "1px solid #6D1B3B",
     borderRadius: "999px",
-    padding: "8px 18px",
-    fontSize: "11px",
-    letterSpacing: "0.16em",
+    padding: "6px 14px",
+    fontSize: "10px",
+    fontWeight: 600,
+    letterSpacing: "0.14em",
     textTransform: "uppercase",
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
   },
   pillIdle: {
-    backgroundColor: "#FFFFFF",
-    color: "#57534E",
-    border: "1px solid #E5E0D5",
+    backgroundColor: "#FFF5F7",
+    color: "#6D1B3B",
+    border: "1px solid #E8C7D1",
     borderRadius: "999px",
-    padding: "8px 18px",
-    fontSize: "11px",
-    letterSpacing: "0.16em",
+    padding: "6px 14px",
+    fontSize: "10px",
+    fontWeight: 500,
+    letterSpacing: "0.14em",
     textTransform: "uppercase",
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
   },
   ribbon: {
-    backgroundColor: "#FBF9F5",
-    borderBottom: "1px solid #EFECE6",
-    padding: "10px 16px",
+    background: "linear-gradient(90deg, #6D1B3B 0%, #8E244D 50%, #6D1B3B 100%)",
+    color: "#FFF4F7",
+    padding: "8px 12px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "14px",
+    gap: "10px",
     flexWrap: "wrap",
-    fontSize: "10px",
-    letterSpacing: "0.24em",
-    color: "#8C8275",
+    fontSize: "9px",
+    letterSpacing: "0.18em",
     textTransform: "uppercase",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  },
+  quickTagStrip: {
+    maxWidth: "1040px",
+    width: "100%",
+    margin: "12px auto 0",
+    padding: "0 14px",
+    display: "flex",
+    gap: "6px",
+    overflowX: "auto",
+    boxSizing: "border-box",
+  },
+  quickTagChip: {
+    backgroundColor: "#FFFFFF",
+    color: "#5C273C",
+    border: "1px solid #EBD2DA",
+    borderRadius: "999px",
+    padding: "5px 11px",
+    fontSize: "11px",
+    whiteSpace: "nowrap",
+    cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   main: {
     flex: 1,
-    maxWidth: "960px",
+    maxWidth: "1040px",
     width: "100%",
     margin: "0 auto",
-    padding: "20px 16px 36px",
+    padding: "14px 14px 32px",
     boxSizing: "border-box",
   },
   productGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-    gap: "20px",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "12px",
     width: "100%",
     boxSizing: "border-box",
   },
   productCard: {
-    backgroundColor: "transparent",
+    backgroundColor: "#FFFFFF",
+    border: "1px solid #F2DCE3",
+    borderRadius: "14px",
+    padding: "8px",
     minWidth: 0,
     width: "100%",
     boxSizing: "border-box",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "space-between",
+    boxShadow: "0 4px 14px rgba(109, 27, 59, 0.04)",
   },
   photoFrame: {
     position: "relative",
-    backgroundColor: "#EFECE6",
-    borderRadius: "14px",
+    backgroundColor: "#F9ECEF",
+    borderRadius: "10px",
     overflow: "hidden",
-    aspectRatio: "4 / 4.3",
+    aspectRatio: "4 / 4.6",
     width: "100%",
-    marginBottom: "12px",
+    marginBottom: "8px",
     boxSizing: "border-box",
   },
   productImg: {
@@ -268,53 +363,63 @@ const css = {
   },
   catBadge: {
     position: "absolute",
-    top: "12px",
-    left: "12px",
-    backgroundColor: "rgba(255, 255, 255, 0.92)",
-    color: "#292524",
-    padding: "5px 11px",
+    top: "8px",
+    left: "8px",
+    backgroundColor: "rgba(109, 27, 59, 0.88)",
+    color: "#FFFFFF",
+    padding: "3px 8px",
     borderRadius: "999px",
-    fontSize: "10px",
-    letterSpacing: "0.16em",
+    fontSize: "8px",
+    fontWeight: 600,
+    letterSpacing: "0.12em",
     textTransform: "uppercase",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   productTitle: {
-    margin: "0 0 10px",
-    fontSize: "16px",
-    lineHeight: 1.35,
-    fontWeight: 400,
-    color: "#1C1917",
-    wordBreak: "break-word",
-  },
-  productDetails: {
-    margin: "0 0 12px",
+    margin: "0 0 6px",
     fontSize: "13px",
-    lineHeight: 1.5,
-    color: "#57534E",
-    whiteSpace: "pre-line",
+    lineHeight: 1.3,
+    fontWeight: 500,
+    color: "#23141B",
+    display: "-webkit-box",
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: "vertical",
+    overflow: "hidden",
+  },
+  productSub: {
+    margin: "0 0 6px",
+    fontSize: "10px",
+    letterSpacing: "0.1em",
+    textTransform: "uppercase",
+    color: "#9E6B7E",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   buyBtn: {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: "8px",
-    backgroundColor: "#FFFFFF",
-    color: "#292524",
-    border: "1px solid #DFD9CE",
+    gap: "4px",
+    width: "100%",
+    backgroundColor: "#6D1B3B",
+    color: "#FFFFFF",
+    border: "1px solid #6D1B3B",
     borderRadius: "999px",
-    padding: "10px 20px",
-    fontSize: "11px",
-    letterSpacing: "0.18em",
+    padding: "8px 10px",
+    fontSize: "9px",
+    fontWeight: 600,
+    letterSpacing: "0.12em",
     textTransform: "uppercase",
     textDecoration: "none",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
+    marginTop: "auto",
   },
   card: {
     backgroundColor: "#FFFFFF",
-    border: "1px solid #ECE7DE",
+    border: "1px solid #F0D6DE",
     borderRadius: "18px",
     padding: "18px",
     width: "100%",
@@ -334,7 +439,7 @@ const css = {
     fontSize: "11px",
     letterSpacing: "0.16em",
     textTransform: "uppercase",
-    color: "#78716C",
+    color: "#7D485D",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   input: {
@@ -342,11 +447,11 @@ const css = {
     width: "100%",
     maxWidth: "100%",
     minWidth: 0,
-    padding: "12px 14px",
+    padding: "11px 13px",
     borderRadius: "12px",
-    border: "1px solid #E5E0D5",
+    border: "1px solid #E7CBD3",
     backgroundColor: "#FFFFFF",
-    color: "#1C1917",
+    color: "#23141B",
     fontSize: "14px",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     outline: "none",
@@ -357,12 +462,12 @@ const css = {
     width: "100%",
     maxWidth: "100%",
     minWidth: 0,
-    minHeight: "86px",
-    padding: "12px 14px",
+    minHeight: "82px",
+    padding: "11px 13px",
     borderRadius: "12px",
-    border: "1px solid #E5E0D5",
+    border: "1px solid #E7CBD3",
     backgroundColor: "#FFFFFF",
-    color: "#1C1917",
+    color: "#23141B",
     fontSize: "14px",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     resize: "vertical",
@@ -371,15 +476,15 @@ const css = {
   },
   row2: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
     gap: "12px",
     width: "100%",
     minWidth: 0,
     boxSizing: "border-box",
   },
   uploadZone: {
-    border: "1px dashed #D6CFC2",
-    backgroundColor: "#FAF7F2",
+    border: "1px dashed #D8A7B8",
+    backgroundColor: "#FFF8FA",
     borderRadius: "12px",
     padding: "12px",
     display: "flex",
@@ -390,26 +495,27 @@ const css = {
     boxSizing: "border-box",
   },
   darkPillBtn: {
-    backgroundColor: "#1F1D1B",
+    backgroundColor: "#6D1B3B",
     color: "#FFFFFF",
     border: "none",
     borderRadius: "999px",
-    padding: "11px 20px",
+    padding: "11px 18px",
     fontSize: "11px",
-    letterSpacing: "0.16em",
+    fontWeight: 600,
+    letterSpacing: "0.15em",
     textTransform: "uppercase",
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
   },
   lightPillBtn: {
-    backgroundColor: "#FFFFFF",
-    color: "#44403C",
-    border: "1px solid #E5E0D5",
+    backgroundColor: "#FFF5F7",
+    color: "#6D1B3B",
+    border: "1px solid #E7CBD3",
     borderRadius: "999px",
-    padding: "10px 16px",
+    padding: "10px 15px",
     fontSize: "11px",
-    letterSpacing: "0.15em",
+    letterSpacing: "0.14em",
     textTransform: "uppercase",
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -419,23 +525,23 @@ const css = {
     display: "grid",
     gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     gap: "10px",
-    marginTop: "16px",
-    marginBottom: "22px",
+    marginTop: "14px",
+    marginBottom: "20px",
     width: "100%",
     boxSizing: "border-box",
   },
   statBox: {
     backgroundColor: "#FFFFFF",
-    border: "1px solid #ECE7DE",
+    border: "1px solid #F0D6DE",
     borderRadius: "14px",
-    padding: "14px 10px",
+    padding: "12px 10px",
     minWidth: 0,
     boxSizing: "border-box",
   },
   footer: {
     backgroundColor: "#FFFFFF",
-    borderTop: "1px solid #EFECE6",
-    padding: "28px 16px 22px",
+    borderTop: "1px solid #F2DCE3",
+    padding: "24px 14px 18px",
     textAlign: "center",
     width: "100%",
     boxSizing: "border-box",
@@ -459,6 +565,16 @@ export default function App() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState("");
+
+  useEffect(() => {
+    let meta = document.querySelector(`meta[name="${ADMITAD_META_NAME}"]`);
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", ADMITAD_META_NAME);
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", ADMITAD_META_CONTENT);
+  }, []);
 
   useEffect(() => {
     const q = query(collection(db, PRODUCTS_COLLECTION), orderBy("createdAt", "desc"));
@@ -500,8 +616,9 @@ export default function App() {
     setEditingId(item.id);
     setForm({
       title: item.title || "",
-      category: item.category || "CLOTHES",
+      category: normalizeCategory(item.category),
       subLabel: item.subLabel || "",
+      storeName: item.storeName || "",
       details: item.details || "",
       imageUrl: item.imageUrl || "",
       productUrl: item.productUrl || "",
@@ -539,10 +656,12 @@ export default function App() {
 
     setSaving(true);
     try {
+      const normalizedCat = normalizeCategory(form.category);
       const payload = {
         title: form.title.trim(),
-        category: form.category,
+        category: normalizedCat,
         subLabel: form.subLabel.trim(),
+        storeName: form.storeName.trim(),
         details: form.details.trim(),
         imageUrl: form.imageUrl.trim(),
         productUrl: form.productUrl.trim(),
@@ -579,13 +698,16 @@ export default function App() {
   }
 
   const boutiqueProducts = products.filter((item) => {
-    const matchesCat = category === "ALL" || item.category === category;
+    const itemCat = normalizeCategory(item.category);
+    const matchesCat = category === "ALL" || itemCat === category;
     const term = search.trim().toLowerCase();
     const matchesSearch =
       !term ||
       (item.title || "").toLowerCase().includes(term) ||
       (item.subLabel || "").toLowerCase().includes(term) ||
-      (item.details || "").toLowerCase().includes(term);
+      (item.storeName || "").toLowerCase().includes(term) ||
+      (item.details || "").toLowerCase().includes(term) ||
+      itemCat.toLowerCase().includes(term);
     return matchesCat && matchesSearch;
   });
 
@@ -595,12 +717,15 @@ export default function App() {
     return (
       (item.title || "").toLowerCase().includes(term) ||
       (item.subLabel || "").toLowerCase().includes(term) ||
-      (item.category || "").toLowerCase().includes(term)
+      (item.storeName || "").toLowerCase().includes(term) ||
+      normalizeCategory(item.category).toLowerCase().includes(term)
     );
   });
 
-  const clothesCount = products.filter((p) => p.category === "CLOTHES").length;
-  const jewelleryCount = products.filter((p) => p.category === "JEWELLERY").length;
+  const clothesCount = products.filter((p) => normalizeCategory(p.category) === "CLOTHES").length;
+  const accessoriesCount = products.filter(
+    (p) => normalizeCategory(p.category) === "ACCESSORIES"
+  ).length;
 
   return (
     <div style={css.page}>
@@ -611,15 +736,15 @@ export default function App() {
             top: "14px",
             left: "50%",
             transform: "translateX(-50%)",
-            backgroundColor: "#143326",
-            color: "#ECFDF5",
+            backgroundColor: "#6D1B3B",
+            color: "#FFF9FA",
             padding: "10px 18px",
             borderRadius: "999px",
-            fontSize: "13px",
-            zIndex: 50,
+            fontSize: "12px",
+            zIndex: 60,
             maxWidth: "90vw",
             textAlign: "center",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.14)",
+            boxShadow: "0 8px 24px rgba(109, 27, 59, 0.25)",
             ...css.sans,
           }}
         >
@@ -631,30 +756,55 @@ export default function App() {
         <>
           <header style={css.header}>
             <div style={css.headerInner}>
-              <div style={css.brandRow}>
-                <HexEmblem size={36} />
-                <div>
-                  <h1 style={css.brandTitle}>CRYSTALLINE AURA</h1>
-                  <p style={css.brandSub}>CURATED ATELIER</p>
+              <div style={css.topBar}>
+                <div style={css.brandRow}>
+                  <HexEmblem size={32} />
+                  <div>
+                    <h1 style={css.brandTitle}>CRYSTALLINE AURA</h1>
+                    <p style={css.brandSub}>CURATED ATELIER</p>
+                  </div>
                 </div>
+
+                <button
+                  type="button"
+                  style={css.topLoginBtn}
+                  onClick={() => setView(userEmail ? "atelier" : "login")}
+                >
+                  {userEmail ? "ATELIER" : "ATELIER LOGIN"}
+                </button>
               </div>
 
               <div style={css.searchBarBox}>
-                <span style={{ color: "#9C9488", fontSize: "15px" }}>⌕</span>
+                <span style={{ color: "#9E6B7E", fontSize: "14px" }}>⌕</span>
                 <input
                   type="text"
-                  placeholder="Search dresses, earrings, keywords..."
+                  placeholder="Search Indian clothes, tops, pants, purses, watches..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   style={css.searchInput}
                 />
-                <span style={css.countText}>
-                  {boutiqueProducts.length} {boutiqueProducts.length === 1 ? "curated find" : "curated finds"}
-                </span>
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "#9E6B7E",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                      padding: "0 2px",
+                    }}
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                )}
+                <span style={css.countText}>{boutiqueProducts.length} finds</span>
               </div>
 
               <div style={css.pillRow}>
-                {["ALL", "CLOTHES", "JEWELLERY"].map((tab) => (
+                {["ALL", "CLOTHES", "ACCESSORIES"].map((tab) => (
                   <button
                     key={tab}
                     type="button"
@@ -669,82 +819,116 @@ export default function App() {
           </header>
 
           <div style={css.ribbon}>
-            <span>18K VERMEIL EARRINGS</span>
-            <span style={{ color: "#C5A267" }}>◆</span>
-            <span>EVENING COUTURE</span>
+            <span>INDIAN &amp; WESTERN WEAR</span>
+            <span>◆</span>
+            <span>JEWELLERY, PURSES &amp; WATCHES</span>
+            <span>◆</span>
+            <span>SUNGLASSES</span>
+          </div>
+
+          <div style={css.quickTagStrip}>
+            {QUICK_TAGS.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                style={css.quickTagChip}
+                onClick={() => setSearch(search.toLowerCase() === tag.toLowerCase() ? "" : tag)}
+              >
+                {tag}
+              </button>
+            ))}
           </div>
 
           <main style={css.main}>
             {boutiqueProducts.length === 0 ? (
-              <div style={{ ...css.card, textAlign: "center", padding: "36px 20px" }}>
-                <p style={{ margin: "0 0 14px", color: "#57534E", fontSize: "15px" }}>
-                  No curated pieces yet.
+              <div style={{ ...css.card, textAlign: "center", padding: "32px 18px" }}>
+                <p style={{ margin: "0 0 14px", color: "#5C273C", fontSize: "14px" }}>
+                  No matching pieces found right now.
                 </p>
-                <button
-                  type="button"
-                  style={css.darkPillBtn}
-                  onClick={() => setView(userEmail ? "atelier" : "login")}
-                >
-                  Open The Atelier
-                </button>
+                <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+                  {search && (
+                    <button
+                      type="button"
+                      style={css.lightPillBtn}
+                      onClick={() => {
+                        setSearch("");
+                        setCategory("ALL");
+                      }}
+                    >
+                      Reset Filters
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    style={css.darkPillBtn}
+                    onClick={() => setView(userEmail ? "atelier" : "login")}
+                  >
+                    Open The Atelier
+                  </button>
+                </div>
               </div>
             ) : (
               <div style={css.productGrid}>
-                {boutiqueProducts.map((item) => (
-                  <article key={item.id} style={css.productCard}>
-                    <div style={css.photoFrame}>
-                      {item.imageUrl ? (
-                        <img src={item.imageUrl} alt={item.title} style={css.productImg} />
-                      ) : (
-                        <div
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: "#8C8275",
-                            fontSize: "12px",
-                            ...css.sans,
-                          }}
-                        >
-                          No image provided
+                {boutiqueProducts.map((item) => {
+                  const displayCat = normalizeCategory(item.category);
+                  const storeLabel = detectStoreLabel(item.productUrl, item.storeName);
+                  return (
+                    <article key={item.id} style={css.productCard}>
+                      <div>
+                        <div style={css.photoFrame}>
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.title} style={css.productImg} />
+                          ) : (
+                            <div
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#9E6B7E",
+                                fontSize: "11px",
+                                ...css.sans,
+                              }}
+                            >
+                              No image provided
+                            </div>
+                          )}
+                          <span style={css.catBadge}>{displayCat}</span>
                         </div>
+
+                        {item.subLabel && <p style={css.productSub}>{item.subLabel}</p>}
+                        <h2 style={css.productTitle}>{item.title}</h2>
+                      </div>
+
+                      {item.productUrl && (
+                        <a
+                          href={item.productUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={css.buyBtn}
+                        >
+                          <span>SHOP ON {storeLabel}</span>
+                          <span>↗</span>
+                        </a>
                       )}
-                      <span style={css.catBadge}>{item.category || "CLOTHES"}</span>
-                    </div>
-
-                    <h2 style={css.productTitle}>{item.title}</h2>
-
-                    {item.details && <p style={css.productDetails}>{item.details}</p>}
-
-                    {item.productUrl && (
-                      <a
-                        href={item.productUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={css.buyBtn}
-                      >
-                        <span>BUY ON AMAZON</span>
-                        <span>↗</span>
-                      </a>
-                    )}
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             )}
           </main>
 
           <footer style={css.footer}>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: "10px" }}>
-              <HexEmblem size={26} />
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "8px" }}>
+              <HexEmblem size={24} />
             </div>
             <div
               style={{
-                fontSize: "13px",
-                letterSpacing: "0.24em",
-                color: "#6B635B",
-                marginBottom: "10px",
+                fontSize: "12px",
+                letterSpacing: "0.22em",
+                color: "#6D1B3B",
+                marginBottom: "8px",
                 textTransform: "uppercase",
               }}
             >
@@ -752,30 +936,31 @@ export default function App() {
             </div>
             <p
               style={{
-                margin: "0 auto 18px",
-                maxWidth: "460px",
-                fontSize: "12px",
-                lineHeight: 1.6,
-                color: "#8C8275",
+                margin: "0 auto 14px",
+                maxWidth: "500px",
+                fontSize: "11px",
+                lineHeight: 1.55,
+                color: "#8C5A6E",
                 ...css.sans,
               }}
             >
-              As an Amazon Associate, Crystalline Aura earns from qualifying purchases.
+              Affiliate disclosure: Crystalline Aura earns commissions from qualifying purchases
+              across partner stores including Amazon, Myntra, Savana, and Admitad programs.
             </p>
             <div
               style={{
-                maxWidth: "960px",
+                maxWidth: "1040px",
                 margin: "0 auto",
-                paddingTop: "14px",
-                borderTop: "1px solid #F2EFE9",
+                paddingTop: "12px",
+                borderTop: "1px solid #F7E6EC",
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
                 flexWrap: "wrap",
-                gap: "12px",
+                gap: "10px",
                 fontSize: "10px",
-                letterSpacing: "0.22em",
-                color: "#9C9488",
+                letterSpacing: "0.18em",
+                color: "#9E6B7E",
                 textTransform: "uppercase",
                 ...css.sans,
               }}
@@ -788,9 +973,10 @@ export default function App() {
                   background: "none",
                   border: "none",
                   padding: 0,
-                  color: "#8C8275",
+                  color: "#6D1B3B",
+                  fontWeight: 600,
                   fontSize: "10px",
-                  letterSpacing: "0.22em",
+                  letterSpacing: "0.18em",
                   textTransform: "uppercase",
                   cursor: "pointer",
                   fontFamily: "inherit",
@@ -808,7 +994,7 @@ export default function App() {
           <div
             style={{
               backgroundColor: "#FFFFFF",
-              borderBottom: "1px solid #EFECE6",
+              borderBottom: "1px solid #F2DCE3",
               padding: "14px 16px",
             }}
           >
@@ -820,7 +1006,7 @@ export default function App() {
                   background: "none",
                   border: "none",
                   padding: 0,
-                  color: "#78716C",
+                  color: "#6D1B3B",
                   fontSize: "11px",
                   letterSpacing: "0.18em",
                   textTransform: "uppercase",
@@ -833,20 +1019,20 @@ export default function App() {
             </div>
           </div>
 
-          <main style={{ ...css.main, maxWidth: "480px", paddingTop: "36px" }}>
-            <div style={{ textAlign: "center", marginBottom: "22px" }}>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
-                <HexEmblem size={44} />
+          <main style={{ ...css.main, maxWidth: "480px", paddingTop: "32px" }}>
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: "12px" }}>
+                <HexEmblem size={42} />
               </div>
-              <h2 style={{ margin: "0 0 6px", fontSize: "28px", fontWeight: 400 }}>
+              <h2 style={{ margin: "0 0 6px", fontSize: "26px", fontWeight: 400, color: "#6D1B3B" }}>
                 The Atelier
               </h2>
               <p
                 style={{
                   margin: 0,
                   fontSize: "10px",
-                  letterSpacing: "0.24em",
-                  color: "#8C8275",
+                  letterSpacing: "0.22em",
+                  color: "#9E6B7E",
                   textTransform: "uppercase",
                   ...css.sans,
                 }}
@@ -856,7 +1042,7 @@ export default function App() {
             </div>
 
             <form onSubmit={handleLogin} style={css.card}>
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
                 <div style={css.fieldGroup}>
                   <label style={css.label}>EMAIL</label>
                   <input
@@ -882,7 +1068,7 @@ export default function App() {
 
                 <button
                   type="submit"
-                  style={{ ...css.darkPillBtn, width: "100%", padding: "14px 20px" }}
+                  style={{ ...css.darkPillBtn, width: "100%", padding: "13px 20px" }}
                 >
                   🔒 ENTER THE ATELIER
                 </button>
@@ -902,26 +1088,27 @@ export default function App() {
                 justifyContent: "space-between",
                 alignItems: "center",
                 flexWrap: "wrap",
-                gap: "12px",
+                gap: "10px",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
-                <HexEmblem size={34} />
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                <HexEmblem size={32} />
                 <div style={{ minWidth: 0 }}>
                   <div
                     style={{
-                      fontSize: "13px",
-                      letterSpacing: "0.2em",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      letterSpacing: "0.18em",
                       textTransform: "uppercase",
-                      color: "#1C1917",
+                      color: "#6D1B3B",
                     }}
                   >
                     ATELIER MANAGER
                   </div>
                   <div
                     style={{
-                      fontSize: "12px",
-                      color: "#8C8275",
+                      fontSize: "11px",
+                      color: "#8C5A6E",
                       wordBreak: "break-all",
                       ...css.sans,
                     }}
@@ -954,16 +1141,22 @@ export default function App() {
           <main style={css.main}>
             <div style={css.statsGrid}>
               <div style={css.statBox}>
-                <div style={{ fontSize: "24px", color: "#1C1917" }}>{products.length}</div>
-                <div style={{ ...css.label, fontSize: "10px", marginTop: "4px" }}>TOTAL ITEMS</div>
+                <div style={{ fontSize: "22px", color: "#6D1B3B", fontWeight: 600 }}>
+                  {products.length}
+                </div>
+                <div style={{ ...css.label, fontSize: "9px", marginTop: "3px" }}>TOTAL ITEMS</div>
               </div>
               <div style={css.statBox}>
-                <div style={{ fontSize: "24px", color: "#1C1917" }}>{clothesCount}</div>
-                <div style={{ ...css.label, fontSize: "10px", marginTop: "4px" }}>CLOTHES</div>
+                <div style={{ fontSize: "22px", color: "#6D1B3B", fontWeight: 600 }}>
+                  {clothesCount}
+                </div>
+                <div style={{ ...css.label, fontSize: "9px", marginTop: "3px" }}>CLOTHES</div>
               </div>
               <div style={css.statBox}>
-                <div style={{ fontSize: "24px", color: "#1C1917" }}>{jewelleryCount}</div>
-                <div style={{ ...css.label, fontSize: "10px", marginTop: "4px" }}>JEWELLERY</div>
+                <div style={{ fontSize: "22px", color: "#6D1B3B", fontWeight: 600 }}>
+                  {accessoriesCount}
+                </div>
+                <div style={{ ...css.label, fontSize: "9px", marginTop: "3px" }}>ACCESSORIES</div>
               </div>
             </div>
 
@@ -977,18 +1170,17 @@ export default function App() {
                 marginBottom: "14px",
               }}
             >
-              <h2 style={{ margin: 0, fontSize: "24px", fontWeight: 400 }}>Collection</h2>
+              <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 400, color: "#6D1B3B" }}>
+                Collection
+              </h2>
               <button type="button" style={css.darkPillBtn} onClick={handleOpenAdd}>
                 + ADD PRODUCT
               </button>
             </div>
 
             {showForm && (
-              <form
-                onSubmit={handleSaveProduct}
-                style={{ ...css.card, marginBottom: "18px" }}
-              >
-                <h3 style={{ margin: "0 0 14px", fontSize: "18px", fontWeight: 500 }}>
+              <form onSubmit={handleSaveProduct} style={{ ...css.card, marginBottom: "18px" }}>
+                <h3 style={{ margin: "0 0 14px", fontSize: "17px", fontWeight: 600, color: "#6D1B3B" }}>
                   {editingId ? "Edit Product" : "Add New Product"}
                 </h3>
 
@@ -997,7 +1189,7 @@ export default function App() {
                     <label style={css.label}>PRODUCT TITLE</label>
                     <input
                       type="text"
-                      placeholder="e.g., 18k Gold Vermeil Hoop Earrings"
+                      placeholder="e.g., Embroidered Indian Kurta Set or Polarized Sunglasses"
                       value={form.title}
                       onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
                       style={css.input}
@@ -1013,15 +1205,15 @@ export default function App() {
                         style={css.input}
                       >
                         <option value="CLOTHES">CLOTHES</option>
-                        <option value="JEWELLERY">JEWELLERY</option>
+                        <option value="ACCESSORIES">ACCESSORIES</option>
                       </select>
                     </div>
 
                     <div style={css.fieldGroup}>
-                      <label style={css.label}>SUB-LABEL</label>
+                      <label style={css.label}>SUB-LABEL / TAG</label>
                       <input
                         type="text"
-                        placeholder="e.g., BLACK HIGH RISE"
+                        placeholder="e.g., INDIAN WEAR • TOPS • PURSE"
                         value={form.subLabel}
                         onChange={(e) => setForm((prev) => ({ ...prev, subLabel: e.target.value }))}
                         style={css.input}
@@ -1029,10 +1221,34 @@ export default function App() {
                     </div>
                   </div>
 
+                  <div style={css.row2}>
+                    <div style={css.fieldGroup}>
+                      <label style={css.label}>AFFILIATE LINK (ANY STORE)</label>
+                      <input
+                        type="url"
+                        placeholder="https://... (Myntra, Savana, Amazon, Admitad)"
+                        value={form.productUrl}
+                        onChange={(e) => setForm((prev) => ({ ...prev, productUrl: e.target.value }))}
+                        style={css.input}
+                      />
+                    </div>
+
+                    <div style={css.fieldGroup}>
+                      <label style={css.label}>STORE NAME (OPTIONAL)</label>
+                      <input
+                        type="text"
+                        placeholder="Auto-detects or type e.g. MYNTRA"
+                        value={form.storeName}
+                        onChange={(e) => setForm((prev) => ({ ...prev, storeName: e.target.value }))}
+                        style={css.input}
+                      />
+                    </div>
+                  </div>
+
                   <div style={css.fieldGroup}>
-                    <label style={css.label}>DETAILS / SIZING</label>
+                    <label style={css.label}>DETAILS / SIZING / KEYWORDS</label>
                     <textarea
-                      placeholder="Size / fit / material details (optional)"
+                      placeholder="Add size, fabric, watch/purse/sunglasses style, or extra search words..."
                       value={form.details}
                       onChange={(e) => setForm((prev) => ({ ...prev, details: e.target.value }))}
                       style={css.textarea}
@@ -1055,65 +1271,29 @@ export default function App() {
                       }}
                     />
                     {uploadingPhoto && (
-                      <div style={{ fontSize: "12px", color: "#78716C", ...css.sans }}>
-                        Compressing photo for Firestore...
+                      <div style={{ fontSize: "12px", color: "#6D1B3B", ...css.sans }}>
+                        Compressing photo...
                       </div>
                     )}
                     {form.imageUrl && (
-                      <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", marginTop: "4px" }}>
-                        <img
-                          src={form.imageUrl}
-                          alt="Preview"
-                          style={{
-                            width: "76px",
-                            height: "76px",
-                            borderRadius: "10px",
-                            objectFit: "cover",
-                            border: "1px solid #E5E0D5",
-                          }}
-                        />
-                        <button
-                          type="button"
-                          style={css.lightPillBtn}
-                          onClick={() => setForm((prev) => ({ ...prev, imageUrl: "" }))}
-                        >
-                          Remove Photo
-                        </button>
-                      </div>
+                      <img
+                        src={form.imageUrl}
+                        alt="Preview"
+                        style={{
+                          width: "84px",
+                          height: "96px",
+                          objectFit: "cover",
+                          borderRadius: "8px",
+                          border: "1px solid #E7CBD3",
+                        }}
+                      />
                     )}
                   </div>
 
-                  <div style={css.fieldGroup}>
-                    <label style={css.label}>IMAGE URL (OPTIONAL)</label>
-                    <input
-                      type="text"
-                      placeholder="https://... (or upload from device above)"
-                      value={form.imageUrl}
-                      onChange={(e) => setForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
-                      style={css.input}
-                    />
-                  </div>
-
-                  <div style={css.fieldGroup}>
-                    <label style={css.label}>AMAZON / PRODUCT URL (OPTIONAL)</label>
-                    <input
-                      type="text"
-                      placeholder="https://link.amazon.com/..."
-                      value={form.productUrl}
-                      onChange={(e) => setForm((prev) => ({ ...prev, productUrl: e.target.value }))}
-                      style={css.input}
-                    />
-                  </div>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "10px",
-                      flexWrap: "wrap",
-                      marginTop: "4px",
-                    }}
-                  >
+                  <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", paddingTop: "4px" }}>
+                    <button type="submit" style={css.darkPillBtn} disabled={saving || uploadingPhoto}>
+                      {saving ? "SAVING..." : editingId ? "SAVE CHANGES" : "PUBLISH ITEM"}
+                    </button>
                     <button
                       type="button"
                       style={css.lightPillBtn}
@@ -1123,148 +1303,87 @@ export default function App() {
                         setForm(emptyForm);
                       }}
                     >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      style={css.darkPillBtn}
-                      disabled={saving || uploadingPhoto}
-                    >
-                      {saving ? "Saving..." : editingId ? "Save Changes" : "Save Product"}
+                      CANCEL
                     </button>
                   </div>
                 </div>
               </form>
             )}
 
-            <div style={{ marginBottom: "14px", width: "100%" }}>
+            <div style={{ marginBottom: "14px" }}>
               <input
                 type="text"
-                placeholder="Filter your collection..."
+                placeholder="Filter saved items in Atelier..."
                 value={collectionFilter}
                 onChange={(e) => setCollectionFilter(e.target.value)}
                 style={css.input}
               />
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              {atelierProducts.map((item) => (
-                <div
-                  key={item.id}
-                  style={{
-                    ...css.card,
-                    padding: "14px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "12px",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
-                    <div
-                      style={{
-                        width: "60px",
-                        height: "60px",
-                        borderRadius: "10px",
-                        backgroundColor: "#EFECE6",
-                        overflow: "hidden",
-                        flexShrink: 0,
-                      }}
-                    >
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {atelierProducts.map((item) => {
+                const displayCat = normalizeCategory(item.category);
+                const storeLabel = detectStoreLabel(item.productUrl, item.storeName);
+                return (
+                  <div
+                    key={item.id}
+                    style={{
+                      ...css.card,
+                      padding: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
                       {item.imageUrl ? (
                         <img
                           src={item.imageUrl}
                           alt={item.title}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          style={{
+                            width: "52px",
+                            height: "62px",
+                            objectFit: "cover",
+                            borderRadius: "8px",
+                            flexShrink: 0,
+                          }}
                         />
                       ) : null}
-                    </div>
-
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          fontSize: "15px",
-                          color: "#1C1917",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {item.title}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "10px",
-                          letterSpacing: "0.14em",
-                          color: "#8C8275",
-                          textTransform: "uppercase",
-                          marginTop: "3px",
-                          ...css.sans,
-                        }}
-                      >
-                        {item.category}
-                        {item.subLabel ? ` · ${item.subLabel}` : ""}
-                      </div>
-                      {item.productUrl && (
-                        <a
-                          href={item.productUrl}
-                          target="_blank"
-                          rel="noreferrer"
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: "14px", fontWeight: 500, color: "#23141B" }}>
+                          {item.title}
+                        </div>
+                        <div
                           style={{
-                            display: "inline-block",
-                            marginTop: "4px",
-                            fontSize: "12px",
-                            color: "#8C8275",
-                            textDecoration: "underline",
-                            maxWidth: "100%",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
+                            fontSize: "11px",
+                            color: "#8C5A6E",
+                            marginTop: "2px",
                             ...css.sans,
                           }}
                         >
-                          {item.productUrl}
-                        </a>
-                      )}
+                          {displayCat} • {storeLabel}
+                          {item.subLabel ? ` • ${item.subLabel}` : ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
+                      <button type="button" style={css.lightPillBtn} onClick={() => handleOpenEdit(item)}>
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        style={{ ...css.lightPillBtn, color: "#9F1239", borderColor: "#FECDD3" }}
+                        onClick={() => handleDeleteProduct(item.id)}
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
-
-                  <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
-                    <button
-                      type="button"
-                      aria-label="Edit product"
-                      onClick={() => handleOpenEdit(item)}
-                      style={{
-                        width: "36px",
-                        height: "36px",
-                        borderRadius: "999px",
-                        border: "1px solid #EAE5DC",
-                        backgroundColor: "#FFFFFF",
-                        color: "#57534E",
-                        cursor: "pointer",
-                      }}
-                    >
-                      ✎
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Delete product"
-                      onClick={() => handleDeleteProduct(item.id)}
-                      style={{
-                        width: "36px",
-                        height: "36px",
-                        borderRadius: "999px",
-                        border: "1px solid #EAE5DC",
-                        backgroundColor: "#FFFFFF",
-                        color: "#78716C",
-                        cursor: "pointer",
-                      }}
-                    >
-                      🗑
-                    </button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </main>
         </>
