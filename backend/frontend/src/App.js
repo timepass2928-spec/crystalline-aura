@@ -596,4 +596,749 @@ export default function App() {
 
   async function handleFileSelect(e) {
     const file = e.target.files?.[0];
-    if (!file) return
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    try {
+      const compressed = await compressImageFile(file);
+      setForm((prev) => ({ ...prev, imageUrl: compressed }));
+      showBanner("Photo attached from device");
+    } catch (err) {
+      showBanner(err.message || "Could not process image.");
+    } finally {
+      setUploadingPhoto(false);
+      e.target.value = "";
+    }
+  }
+
+  async function handleSaveProduct(e) {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      showBanner("Please enter a product title.");
+      return;
+    }
+    if (uploadingPhoto) {
+      showBanner("Please wait for the photo upload to finish.");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const normalizedCat = normalizeCategory(form.category);
+      const payload = {
+        title: form.title.trim(),
+        category: normalizedCat,
+        subLabel: form.subLabel.trim(),
+        storeName: form.storeName.trim(),
+        details: form.details.trim(),
+        imageUrl: form.imageUrl.trim(),
+        productUrl: form.productUrl.trim(),
+      };
+
+      if (editingId) {
+        await updateDoc(doc(db, PRODUCTS_COLLECTION, editingId), payload);
+        showBanner("Product updated");
+      } else {
+        await addDoc(collection(db, PRODUCTS_COLLECTION), {
+          ...payload,
+          createdAt: Date.now(),
+        });
+        showBanner("Product added to collection");
+      }
+
+      setForm(emptyForm);
+      setEditingId(null);
+      setShowForm(false);
+    } catch {
+      showBanner("Could not save product.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteProduct(id) {
+    try {
+      await deleteDoc(doc(db, PRODUCTS_COLLECTION, id));
+      showBanner("Product removed");
+    } catch {
+      showBanner("Could not remove product.");
+    }
+  }
+
+  const boutiqueProducts = products.filter((item) => {
+    const itemCat = normalizeCategory(item.category);
+    const matchesCat = category === "ALL" || itemCat === category;
+    const term = search.trim().toLowerCase();
+    const matchesSearch =
+      !term ||
+      (item.title || "").toLowerCase().includes(term) ||
+      (item.subLabel || "").toLowerCase().includes(term) ||
+      (item.storeName || "").toLowerCase().includes(term) ||
+      (item.details || "").toLowerCase().includes(term) ||
+      itemCat.toLowerCase().includes(term);
+    return matchesCat && matchesSearch;
+  });
+
+  const atelierProducts = products.filter((item) => {
+    const term = collectionFilter.trim().toLowerCase();
+    if (!term) return true;
+    return (
+      (item.title || "").toLowerCase().includes(term) ||
+      (item.subLabel || "").toLowerCase().includes(term) ||
+      (item.storeName || "").toLowerCase().includes(term) ||
+      normalizeCategory(item.category).toLowerCase().includes(term)
+    );
+  });
+
+  const clothesCount = products.filter((p) => normalizeCategory(p.category) === "CLOTHES").length;
+  const accessoriesCount = products.filter(
+    (p) => normalizeCategory(p.category) === "ACCESSORIES"
+  ).length;
+
+  return (
+    <div style={css.page}>
+      {banner && (
+        <div
+          style={{
+            position: "fixed",
+            top: "14px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            backgroundColor: "#6D1B3B",
+            color: "#FFF9FA",
+            padding: "10px 18px",
+            borderRadius: "999px",
+            fontSize: "12px",
+            zIndex: 60,
+            maxWidth: "90vw",
+            textAlign: "center",
+            boxShadow: "0 8px 24px rgba(109, 27, 59, 0.25)",
+            ...css.sans,
+          }}
+        >
+          ✓ {banner}
+        </div>
+      )}
+
+      {view === "boutique" && (
+        <>
+          <header style={css.header}>
+            <div style={css.headerInner}>
+              <div style={css.topBar}>
+                <div style={css.brandRow}>
+                  <HexEmblem size={32} />
+                  <div>
+                    <h1 style={css.brandTitle}>CRYSTALLINE AURA</h1>
+                    <p style={css.brandSub}>CURATED ATELIER</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  style={css.topLoginBtn}
+                  onClick={() => setView(userEmail ? "atelier" : "login")}
+                >
+                  {userEmail ? "ATELIER" : "ATELIER LOGIN"}
+                </button>
+              </div>
+
+              <div style={css.searchBarBox}>
+                <span style={{ color: "#9E6B7E", fontSize: "14px" }}>⌕</span>
+                <input
+                  type="text"
+                  placeholder="Search kurtas, suits, dresses, shoes, sandals, jewellery..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  style={css.searchInput}
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "#9E6B7E",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                      padding: "0 2px",
+                    }}
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                )}
+                <span style={css.countText}>{boutiqueProducts.length} finds</span>
+              </div>
+
+              <div style={css.pillRow}>
+                {["ALL", "CLOTHES", "ACCESSORIES"].map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    style={category === tab ? css.pillActive : css.pillIdle}
+                    onClick={() => setCategory(tab)}
+                  >
+                    {tab}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </header>
+
+          <div style={css.ribbon}>
+            <span>Style is the quiet confidence that speaks before you say a word.</span>
+          </div>
+
+          <main style={css.main}>
+            {boutiqueProducts.length === 0 ? (
+              <div style={{ ...css.card, textAlign: "center", padding: "32px 18px" }}>
+                <p style={{ margin: "0 0 14px", color: "#5C273C", fontSize: "14px" }}>
+                  No matching pieces found right now.
+                </p>
+                <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+                  {search && (
+                    <button
+                      type="button"
+                      style={css.lightPillBtn}
+                      onClick={() => {
+                        setSearch("");
+                        setCategory("ALL");
+                      }}
+                    >
+                      Reset Filters
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    style={css.darkPillBtn}
+                    onClick={() => setView(userEmail ? "atelier" : "login")}
+                  >
+                    Open The Atelier
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div style={css.productGrid}>
+                {boutiqueProducts.map((item) => {
+                  const displayCat = normalizeCategory(item.category);
+                  const storeLabel = detectStoreLabel(item.productUrl, item.storeName);
+                  return (
+                    <article key={item.id} style={css.productCard}>
+                      <div>
+                        <div style={css.photoFrame}>
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.title} style={css.productImg} />
+                          ) : (
+                            <div
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#9E6B7E",
+                                fontSize: "11px",
+                                ...css.sans,
+                              }}
+                            >
+                              No image provided
+                            </div>
+                          )}
+                          <span style={css.catBadge}>{displayCat}</span>
+                        </div>
+
+                        {item.subLabel && <p style={css.productSub}>{item.subLabel}</p>}
+                        <h2 style={css.productTitle}>{item.title}</h2>
+                      </div>
+
+                      {item.productUrl && (
+                        <a
+                          href={item.productUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={css.buyBtn}
+                        >
+                          <span>SHOP ON {storeLabel}</span>
+                          <span>↗</span>
+                        </a>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+
+          <footer style={css.footer}>
+            <div style={{ display: "flex", justifyContent: "center", marginBottom: "8px" }}>
+              <HexEmblem size={24} />
+            </div>
+            <div
+              style={{
+                fontSize: "12px",
+                letterSpacing: "0.22em",
+                color: "#6D1B3B",
+                marginBottom: "8px",
+                textTransform: "uppercase",
+              }}
+            >
+              CRYSTALLINE AURA
+            </div>
+            <p
+              style={{
+                margin: "0 auto 14px",
+                maxWidth: "500px",
+                fontSize: "11px",
+                lineHeight: 1.55,
+                color: "#8C5A6E",
+                ...css.sans,
+              }}
+            >
+              Affiliate disclosure: Crystalline Aura earns commissions from qualifying purchases
+              across partner stores including Amazon, Myntra, Savana, and Admitad programs.
+            </p>
+            <div
+              style={{
+                maxWidth: "1040px",
+                margin: "0 auto",
+                paddingTop: "12px",
+                borderTop: "1px solid #F7E6EC",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "10px",
+                fontSize: "10px",
+                letterSpacing: "0.18em",
+                color: "#9E6B7E",
+                textTransform: "uppercase",
+                ...css.sans,
+              }}
+            >
+              <span>© 2026 CRYSTALLINE AURA</span>
+              <button
+                type="button"
+                onClick={() => setView(userEmail ? "atelier" : "login")}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  color: "#6D1B3B",
+                  fontWeight: 600,
+                  fontSize: "10px",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                }}
+              >
+                ATELIER LOGIN
+              </button>
+            </div>
+          </footer>
+        </>
+      )}
+
+      {view === "login" && (
+        <>
+          <div
+            style={{
+              backgroundColor: "#FFFFFF",
+              borderBottom: "1px solid #F2DCE3",
+              padding: "14px 16px",
+            }}
+          >
+            <div style={{ maxWidth: "480px", margin: "0 auto" }}>
+              <button
+                type="button"
+                onClick={() => setView("boutique")}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  color: "#6D1B3B",
+                  fontSize: "11px",
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  cursor: "pointer",
+                  ...css.sans,
+                }}
+              >
+                ← BACK TO BOUTIQUE
+              </button>
+            </div>
+          </div>
+
+          <main style={{ ...css.main, maxWidth: "480px", paddingTop: "32px" }}>
+            <div style={{ textAlign: "center", marginBottom: "20px" }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: "12px" }}>
+                <HexEmblem size={42} />
+              </div>
+              <h2 style={{ margin: "0 0 6px", fontSize: "26px", fontWeight: 400, color: "#6D1B3B" }}>
+                The Atelier
+              </h2>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "10px",
+                  letterSpacing: "0.22em",
+                  color: "#9E6B7E",
+                  textTransform: "uppercase",
+                  ...css.sans,
+                }}
+              >
+                PRIVATE MANAGEMENT ACCESS
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} style={css.card}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "15px" }}>
+                <div style={css.fieldGroup}>
+                  <label style={css.label}>EMAIL</label>
+                  <input
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    style={css.input}
+                  />
+                </div>
+
+                <div style={css.fieldGroup}>
+                  <label style={css.label}>PASSWORD</label>
+                  <input
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={css.input}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  style={{ ...css.darkPillBtn, width: "100%", padding: "13px 20px" }}
+                >
+                  🔒 ENTER THE ATELIER
+                </button>
+              </div>
+            </form>
+          </main>
+        </>
+      )}
+
+      {view === "atelier" && (
+        <>
+          <header style={css.header}>
+            <div
+              style={{
+                ...css.headerInner,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "10px",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                <HexEmblem size={32} />
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      letterSpacing: "0.18em",
+                      textTransform: "uppercase",
+                      color: "#6D1B3B",
+                    }}
+                  >
+                    ATELIER MANAGER
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "11px",
+                      color: "#8C5A6E",
+                      wordBreak: "break-all",
+                      ...css.sans,
+                    }}
+                  >
+                    {userEmail}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                <button type="button" style={css.lightPillBtn} onClick={() => setView("boutique")}>
+                  Boutique
+                </button>
+                <button
+                  type="button"
+                  style={css.lightPillBtn}
+                  onClick={() => {
+                    setUserEmail("");
+                    setShowForm(false);
+                    setEditingId(null);
+                    setView("boutique");
+                  }}
+                >
+                  ↪ LOGOUT
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main style={css.main}>
+            <div style={css.statsGrid}>
+              <div style={css.statBox}>
+                <div style={{ fontSize: "22px", color: "#6D1B3B", fontWeight: 600 }}>
+                  {products.length}
+                </div>
+                <div style={{ ...css.label, fontSize: "9px", marginTop: "3px" }}>TOTAL ITEMS</div>
+              </div>
+              <div style={css.statBox}>
+                <div style={{ fontSize: "22px", color: "#6D1B3B", fontWeight: 600 }}>
+                  {clothesCount}
+                </div>
+                <div style={{ ...css.label, fontSize: "9px", marginTop: "3px" }}>CLOTHES</div>
+              </div>
+              <div style={css.statBox}>
+                <div style={{ fontSize: "22px", color: "#6D1B3B", fontWeight: 600 }}>
+                  {accessoriesCount}
+                </div>
+                <div style={{ ...css.label, fontSize: "9px", marginTop: "3px" }}>ACCESSORIES</div>
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "12px",
+                flexWrap: "wrap",
+                marginBottom: "14px",
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: "22px", fontWeight: 400, color: "#6D1B3B" }}>
+                Collection
+              </h2>
+              <button type="button" style={css.darkPillBtn} onClick={handleOpenAdd}>
+                + ADD PRODUCT
+              </button>
+            </div>
+
+            {showForm && (
+              <form onSubmit={handleSaveProduct} style={{ ...css.card, marginBottom: "18px" }}>
+                <h3 style={{ margin: "0 0 14px", fontSize: "17px", fontWeight: 600, color: "#6D1B3B" }}>
+                  {editingId ? "Edit Product" : "Add New Product"}
+                </h3>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
+                  <div style={css.fieldGroup}>
+                    <label style={css.label}>PRODUCT TITLE</label>
+                    <input
+                      type="text"
+                      placeholder="e.g., Embroidered Anarkali Suit or Block Heel Sandals"
+                      value={form.title}
+                      onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
+                      style={css.input}
+                    />
+                  </div>
+
+                  <div style={css.row2}>
+                    <div style={css.fieldGroup}>
+                      <label style={css.label}>CATEGORY</label>
+                      <select
+                        value={form.category}
+                        onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+                        style={css.input}
+                      >
+                        <option value="CLOTHES">CLOTHES</option>
+                        <option value="ACCESSORIES">ACCESSORIES</option>
+                      </select>
+                    </div>
+
+                    <div style={css.fieldGroup}>
+                      <label style={css.label}>SUB-LABEL / TAG</label>
+                      <input
+                        type="text"
+                        placeholder="e.g., KURTA • ANARKALI • SANDALS"
+                        value={form.subLabel}
+                        onChange={(e) => setForm((prev) => ({ ...prev, subLabel: e.target.value }))}
+                        style={css.input}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={css.row2}>
+                    <div style={css.fieldGroup}>
+                      <label style={css.label}>AFFILIATE LINK (ANY STORE)</label>
+                      <input
+                        type="url"
+                        placeholder="https://... (Myntra, Savana, Amazon, Admitad)"
+                        value={form.productUrl}
+                        onChange={(e) => setForm((prev) => ({ ...prev, productUrl: e.target.value }))}
+                        style={css.input}
+                      />
+                    </div>
+
+                    <div style={css.fieldGroup}>
+                      <label style={css.label}>STORE NAME (OPTIONAL)</label>
+                      <input
+                        type="text"
+                        placeholder="Auto-detects or type e.g. MYNTRA"
+                        value={form.storeName}
+                        onChange={(e) => setForm((prev) => ({ ...prev, storeName: e.target.value }))}
+                        style={css.input}
+                      />
+                    </div>
+                  </div>
+
+                  <div style={css.fieldGroup}>
+                    <label style={css.label}>DETAILS / SIZING / KEYWORDS</label>
+                    <textarea
+                      placeholder="Add size, fabric, kurta/anarkali/shoe/sandal details, or extra search words..."
+                      value={form.details}
+                      onChange={(e) => setForm((prev) => ({ ...prev, details: e.target.value }))}
+                      style={css.textarea}
+                    />
+                  </div>
+
+                  <div style={css.uploadZone}>
+                    <label style={css.label}>UPLOAD PHOTO FROM DEVICE</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                      style={{
+                        width: "100%",
+                        maxWidth: "100%",
+                        minWidth: 0,
+                        fontSize: "13px",
+                        boxSizing: "border-box",
+                        ...css.sans,
+                      }}
+                    />
+                    {uploadingPhoto && (
+                      <div style={{ fontSize: "12px", color: "#6D1B3B", ...css.sans }}>
+                        Compressing photo...
+                      </div>
+                    )}
+                    {form.imageUrl && (
+                      <img
+                        src={form.imageUrl}
+                        alt="Preview"
+                        style={{
+                          width: "84px",
+                          height: "96px",
+                          objectFit: "cover",
+                          borderRadius: "8px",
+                          border: "1px solid #E7CBD3",
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", paddingTop: "4px" }}>
+                    <button type="submit" style={css.darkPillBtn} disabled={saving || uploadingPhoto}>
+                      {saving ? "SAVING..." : editingId ? "SAVE CHANGES" : "PUBLISH ITEM"}
+                    </button>
+                    <button
+                      type="button"
+                      style={css.lightPillBtn}
+                      onClick={() => {
+                        setShowForm(false);
+                        setEditingId(null);
+                        setForm(emptyForm);
+                      }}
+                    >
+                      CANCEL
+                    </button>
+                  </div>
+                </div>
+              </form>
+            )}
+
+            <div style={{ marginBottom: "14px" }}>
+              <input
+                type="text"
+                placeholder="Filter saved items in Atelier..."
+                value={collectionFilter}
+                onChange={(e) => setCollectionFilter(e.target.value)}
+                style={css.input}
+              />
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {atelierProducts.map((item) => {
+                const displayCat = normalizeCategory(item.category);
+                const storeLabel = detectStoreLabel(item.productUrl, item.storeName);
+                return (
+                  <div
+                    key={item.id}
+                    style={{
+                      ...css.card,
+                      padding: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          style={{
+                            width: "52px",
+                            height: "62px",
+                            objectFit: "cover",
+                            borderRadius: "8px",
+                            flexShrink: 0,
+                          }}
+                        />
+                      ) : null}
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: "14px", fontWeight: 500, color: "#23141B" }}>
+                          {item.title}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "11px",
+                            color: "#8C5A6E",
+                            marginTop: "2px",
+                            ...css.sans,
+                          }}
+                        >
+                          {displayCat} • {storeLabel}
+                          {item.subLabel ? ` • ${item.subLabel}` : ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", gap: "8px", flexShrink: 0 }}>
+                      <button type="button" style={css.lightPillBtn} onClick={() => handleOpenEdit(item)}>
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        style={{ ...css.lightPillBtn, color: "#9F1239", borderColor: "#FECDD3" }}
+                        onClick={() => handleDeleteProduct(item.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </main>
+        </>
+      )}
+    </div>
+  );
+}
