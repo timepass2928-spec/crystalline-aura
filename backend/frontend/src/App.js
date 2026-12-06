@@ -354,13 +354,13 @@ const css = {
   header: {
     background: "radial-gradient(circle at 20% 20%, #8C2347 0%, #5A122A 55%, #3B0A1B 100%)",
     borderBottom: "2px solid #D4A359",
-    padding: "20px 16px 22px",
+    padding: "20px 14px 22px",
     width: "100%",
     boxSizing: "border-box",
     color: "#FFF9F5",
     boxShadow: "0 10px 30px rgba(59, 10, 27, 0.18)",
   },
-  headerInner: { maxWidth: "1020px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
+  headerInner: { maxWidth: "1280px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
   brandRow: {
     display: "flex",
     alignItems: "center",
@@ -427,7 +427,7 @@ const css = {
   ribbon: {
     backgroundColor: "#F4E4DC",
     borderBottom: "1px solid #E5C8B8",
-    padding: "11px 16px",
+    padding: "11px 14px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -469,7 +469,7 @@ const css = {
   },
   main: {
     flex: 1,
-    maxWidth: "1020px",
+    maxWidth: "1280px",
     width: "100%",
     margin: "0 auto",
     padding: "20px 12px 44px",
@@ -488,7 +488,7 @@ const css = {
     border: "1.5px solid #D4A359",
     borderRadius: "24px",
     padding: "16px",
-    marginBottom: "22px",
+    marginBottom: "24px",
     boxShadow: "0 14px 32px rgba(90, 18, 42, 0.12)",
   },
   outfitStudioHeader: {
@@ -564,8 +564,8 @@ const css = {
   },
   productGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-    gap: "12px",
+    gridTemplateColumns: "var(--ca-cols, repeat(2, minmax(0, 1fr)))",
+    gap: "var(--ca-gap, 12px)",
     width: "100%",
     boxSizing: "border-box",
   },
@@ -573,18 +573,18 @@ const css = {
     backgroundColor: "#FFFFFF",
     border: "1px solid #EAD6CE",
     borderRadius: "16px",
-    padding: "9px",
+    padding: "var(--ca-card-pad, 8px)",
     minWidth: 0,
     width: "100%",
     boxSizing: "border-box",
-    boxShadow: "0 6px 18px rgba(90, 18, 42, 0.07)",
+    boxShadow: "0 8px 22px rgba(90, 18, 42, 0.07)",
     transition: "transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
     display: "flex",
     flexDirection: "column",
   },
   productCardHover: {
-    transform: "translateY(-4px)",
-    boxShadow: "0 14px 28px rgba(90, 18, 42, 0.14)",
+    transform: "translateY(-5px)",
+    boxShadow: "0 16px 32px rgba(90, 18, 42, 0.15)",
     borderColor: "#D4A359",
   },
   photoFrame: {
@@ -592,7 +592,7 @@ const css = {
     backgroundColor: "#F8ECE7",
     borderRadius: "12px",
     overflow: "hidden",
-    aspectRatio: "4 / 4.6",
+    aspectRatio: "4 / 4.5",
     width: "100%",
     marginBottom: "9px",
     boxSizing: "border-box",
@@ -608,22 +608,22 @@ const css = {
   },
   badgeTag: {
     position: "absolute",
-    top: "8px",
-    left: "8px",
+    top: "7px",
+    left: "7px",
     backgroundColor: "rgba(90, 18, 42, 0.88)",
     color: "#F8DFA9",
     border: "1px solid #D4A359",
     borderRadius: "999px",
-    padding: "3px 8px",
-    fontSize: "8.5px",
+    padding: "3px 7px",
+    fontSize: "8px",
     letterSpacing: "0.12em",
     textTransform: "uppercase",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   cardHeartOverlay: {
     position: "absolute",
-    top: "8px",
-    right: "8px",
+    top: "7px",
+    right: "7px",
     width: "28px",
     height: "28px",
     borderRadius: "999px",
@@ -638,8 +638,8 @@ const css = {
   },
   quickLookPill: {
     position: "absolute",
-    bottom: "8px",
-    right: "8px",
+    bottom: "7px",
+    right: "7px",
     backgroundColor: "rgba(255, 253, 251, 0.92)",
     color: "#5A122A",
     border: "1px solid #D4A359",
@@ -653,38 +653,32 @@ const css = {
   },
   productTitle: {
     margin: "0 0 6px",
-    fontSize: "13.5px",
+    fontSize: "var(--ca-title-size, 13.5px)",
     lineHeight: 1.32,
     fontWeight: 500,
     color: "#2A0D18",
     wordBreak: "break-word",
     cursor: "pointer",
-    display: "-webkit-box",
-    WebkitLineClamp: 3,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
   },
   productDetails: {
     margin: "0 0 10px",
-    fontSize: "11.5px",
-    lineHeight: 1.42,
+    fontSize: "12px",
+    lineHeight: 1.45,
     color: "#5C3A47",
     whiteSpace: "pre-line",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     flex: 1,
-    display: "-webkit-box",
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
   },
   cardActionsRow: {
     display: "flex",
     alignItems: "center",
     gap: "6px",
     marginTop: "auto",
+    flexWrap: "wrap",
   },
   buyBtn: {
     flex: 1,
+    minWidth: "90px",
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
@@ -1148,6 +1142,31 @@ export default function App() {
 
   return (
     <div style={css.page}>
+      <style>{`
+        .ca-grid {
+          --ca-cols: repeat(2, minmax(0, 1fr));
+          --ca-gap: 12px;
+          --ca-card-pad: 8px;
+          --ca-title-size: 13.5px;
+        }
+        @media (min-width: 640px) {
+          .ca-grid {
+            --ca-cols: repeat(3, minmax(0, 1fr));
+            --ca-gap: 16px;
+            --ca-card-pad: 11px;
+            --ca-title-size: 15px;
+          }
+        }
+        @media (min-width: 1024px) {
+          .ca-grid {
+            --ca-cols: repeat(4, minmax(0, 1fr));
+            --ca-gap: 18px;
+            --ca-card-pad: 12px;
+            --ca-title-size: 15.5px;
+          }
+        }
+      `}</style>
+
       {banner && (
         <div
           style={{
@@ -1521,7 +1540,7 @@ export default function App() {
                 </p>
               </div>
             ) : (
-              <div style={css.productGrid}>
+              <div className="ca-grid" style={css.productGrid}>
                 {boutiqueProducts.map((item, idx) => {
                   const href = normalizeUrl(item.productUrl);
                   const isHovered = hoveredId === item.id;
