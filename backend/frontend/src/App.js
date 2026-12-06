@@ -75,18 +75,18 @@ function HexEmblem({ size = 36 }) {
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
       <polygon
         points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5"
-        stroke="#DFC4F5"
+        stroke="#E5B869"
         strokeWidth="1.6"
-        fill="#4A195E"
+        fill="#7A1C3B"
       />
       <polygon
         points="24,9 36.8,16.5 36.8,31.5 24,39 11.2,31.5 11.2,16.5"
-        stroke="#C8A8E0"
+        stroke="#F6D59B"
         strokeWidth="1"
         fill="none"
       />
-      <circle cx="24" cy="24" r="5" stroke="#F3E8FF" strokeWidth="1.3" />
-      <circle cx="24" cy="24" r="2" fill="#F3E8FF" />
+      <circle cx="24" cy="24" r="5" stroke="#F6D59B" strokeWidth="1.3" />
+      <circle cx="24" cy="24" r="2" fill="#F6D59B" />
     </svg>
   );
 }
@@ -94,8 +94,8 @@ function HexEmblem({ size = 36 }) {
 const css = {
   page: {
     minHeight: "100vh",
-    backgroundColor: "#FAF7FC",
-    color: "#260D30",
+    backgroundColor: "#FBF6F3",
+    color: "#2A0D18",
     fontFamily: "Georgia, 'Times New Roman', serif",
     display: "flex",
     flexDirection: "column",
@@ -106,12 +106,12 @@ const css = {
   },
   sans: { fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" },
   header: {
-    background: "linear-gradient(135deg, #3B154A 0%, #5A2170 55%, #2B0E36 100%)",
-    borderBottom: "2px solid #C8A8E0",
+    background: "linear-gradient(135deg, #5A122A 0%, #7C1D3E 55%, #4A0E22 100%)",
+    borderBottom: "2px solid #D4A359",
     padding: "18px 16px 20px",
     width: "100%",
     boxSizing: "border-box",
-    color: "#FCF9FF",
+    color: "#FFF9F5",
   },
   headerInner: { maxWidth: "980px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
   brandRow: {
@@ -127,7 +127,7 @@ const css = {
     fontSize: "18px",
     letterSpacing: "0.22em",
     fontWeight: 500,
-    color: "#FCF9FF",
+    color: "#FFF9F5",
     textTransform: "uppercase",
   },
   stealthAtelierBtn: {
@@ -137,7 +137,7 @@ const css = {
     fontSize: "10px",
     letterSpacing: "0.14em",
     textTransform: "uppercase",
-    color: "#FCF9FF",
+    color: "#FFF9F5",
     opacity: 0.25,
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
@@ -148,13 +148,13 @@ const css = {
     alignItems: "center",
     justifyContent: "space-between",
     gap: "10px",
-    backgroundColor: "#FFFFFF",
-    border: "1px solid #DFC4F5",
+    backgroundColor: "#FFFDFB",
+    border: "1px solid #E7C896",
     borderRadius: "999px",
     padding: "10px 16px",
     width: "100%",
     boxSizing: "border-box",
-    boxShadow: "0 6px 20px rgba(38, 13, 48, 0.2)",
+    boxShadow: "0 6px 20px rgba(34, 6, 16, 0.16)",
   },
   searchInput: {
     flex: 1,
@@ -163,22 +163,22 @@ const css = {
     border: "none",
     outline: "none",
     backgroundColor: "transparent",
-    color: "#260D30",
+    color: "#2A0D18",
     fontSize: "14px",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
   },
   countText: {
     fontSize: "12px",
-    color: "#5A2170",
+    color: "#7C1D3E",
     fontWeight: 600,
     whiteSpace: "nowrap",
     flexShrink: 0,
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   ribbon: {
-    backgroundColor: "#F1E7FA",
-    borderBottom: "1px solid #DEC9F0",
+    backgroundColor: "#F4E4DC",
+    borderBottom: "1px solid #E5C8B8",
     padding: "10px 16px",
     display: "flex",
     alignItems: "center",
@@ -186,7 +186,7 @@ const css = {
     textAlign: "center",
     fontSize: "12px",
     letterSpacing: "0.06em",
-    color: "#431754",
+    color: "#6E1835",
     fontStyle: "italic",
     fontFamily: "Georgia, 'Times New Roman', serif",
   },
@@ -207,23 +207,23 @@ const css = {
   },
   productCard: {
     backgroundColor: "#FFFFFF",
-    border: "1px solid #E9D8F7",
+    border: "1px solid #EAD6CE",
     borderRadius: "18px",
     padding: "12px",
     minWidth: 0,
     width: "100%",
     boxSizing: "border-box",
-    boxShadow: "0 6px 18px rgba(59, 21, 74, 0.06)",
+    boxShadow: "0 6px 18px rgba(90, 18, 42, 0.06)",
   },
   photoFrame: {
-    backgroundColor: "#F4EBFB",
+    backgroundColor: "#F8ECE7",
     borderRadius: "14px",
     overflow: "hidden",
     aspectRatio: "4 / 4.4",
     width: "100%",
     marginBottom: "12px",
     boxSizing: "border-box",
-    border: "1px solid #E4CEF5",
+    border: "1px solid #F1DDD4",
   },
   productImg: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
   productTitle: {
@@ -231,14 +231,14 @@ const css = {
     fontSize: "16px",
     lineHeight: 1.35,
     fontWeight: 500,
-    color: "#260D30",
+    color: "#2A0D18",
     wordBreak: "break-word",
   },
   productDetails: {
     margin: "0 0 12px",
     fontSize: "13px",
     lineHeight: 1.5,
-    color: "#52385E",
+    color: "#5C3A47",
     whiteSpace: "pre-line",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
@@ -247,9 +247,9 @@ const css = {
     alignItems: "center",
     justifyContent: "center",
     gap: "8px",
-    background: "linear-gradient(135deg, #431754 0%, #6A2882 100%)",
-    color: "#FCF9FF",
-    border: "1px solid #C8A8E0",
+    background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)",
+    color: "#FFF9F5",
+    border: "1px solid #C8964E",
     borderRadius: "999px",
     padding: "9px 18px",
     fontSize: "11px",
@@ -261,14 +261,14 @@ const css = {
   },
   card: {
     backgroundColor: "#FFFFFF",
-    border: "1px solid #E9D8F7",
+    border: "1px solid #EAD6CE",
     borderRadius: "18px",
     padding: "18px",
     width: "100%",
     maxWidth: "100%",
     boxSizing: "border-box",
     overflow: "hidden",
-    boxShadow: "0 6px 18px rgba(59, 21, 74, 0.05)",
+    boxShadow: "0 6px 18px rgba(90, 18, 42, 0.05)",
   },
   fieldGroup: {
     display: "flex",
@@ -282,7 +282,7 @@ const css = {
     fontSize: "11px",
     letterSpacing: "0.16em",
     textTransform: "uppercase",
-    color: "#5A2170",
+    color: "#7C1D3E",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   input: {
@@ -292,9 +292,9 @@ const css = {
     minWidth: 0,
     padding: "12px 14px",
     borderRadius: "12px",
-    border: "1px solid #DEC9F0",
-    backgroundColor: "#FDFBFE",
-    color: "#260D30",
+    border: "1px solid #E2C8BC",
+    backgroundColor: "#FFFDFB",
+    color: "#2A0D18",
     fontSize: "14px",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     outline: "none",
@@ -308,9 +308,9 @@ const css = {
     minHeight: "86px",
     padding: "12px 14px",
     borderRadius: "12px",
-    border: "1px solid #DEC9F0",
-    backgroundColor: "#FDFBFE",
-    color: "#260D30",
+    border: "1px solid #E2C8BC",
+    backgroundColor: "#FFFDFB",
+    color: "#2A0D18",
     fontSize: "14px",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     resize: "vertical",
@@ -318,8 +318,8 @@ const css = {
     boxSizing: "border-box",
   },
   uploadZone: {
-    border: "1px dashed #B58FD6",
-    backgroundColor: "#F8F2FC",
+    border: "1px dashed #C8964E",
+    backgroundColor: "#FDF7F3",
     borderRadius: "12px",
     padding: "12px",
     display: "flex",
@@ -330,8 +330,8 @@ const css = {
     boxSizing: "border-box",
   },
   darkPillBtn: {
-    background: "linear-gradient(135deg, #431754 0%, #6A2882 100%)",
-    color: "#FCF9FF",
+    background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)",
+    color: "#FFF9F5",
     border: "none",
     borderRadius: "999px",
     padding: "11px 20px",
@@ -343,9 +343,9 @@ const css = {
     boxSizing: "border-box",
   },
   lightPillBtn: {
-    backgroundColor: "#FFFFFF",
-    color: "#431754",
-    border: "1px solid #DEC9F0",
+    backgroundColor: "#FFFDFB",
+    color: "#6E1835",
+    border: "1px solid #E2C8BC",
     borderRadius: "999px",
     padding: "10px 16px",
     fontSize: "11px",
@@ -356,8 +356,8 @@ const css = {
     boxSizing: "border-box",
   },
   footer: {
-    backgroundColor: "#F1E7FA",
-    borderTop: "2px solid #C8A8E0",
+    backgroundColor: "#F6E7E0",
+    borderTop: "2px solid #D4A359",
     padding: "24px 16px",
     textAlign: "center",
     width: "100%",
@@ -526,9 +526,9 @@ export default function App() {
             top: "14px",
             left: "50%",
             transform: "translateX(-50%)",
-            backgroundColor: "#3B154A",
-            color: "#FCF9FF",
-            border: "1px solid #C8A8E0",
+            backgroundColor: "#5A122A",
+            color: "#FFF9F5",
+            border: "1px solid #E5B869",
             padding: "10px 18px",
             borderRadius: "999px",
             fontSize: "13px",
@@ -565,7 +565,7 @@ export default function App() {
               </div>
 
               <div style={css.searchBarBox}>
-                <span style={{ color: "#5A2170", fontSize: "15px" }}>⌕</span>
+                <span style={{ color: "#8E2245", fontSize: "15px" }}>⌕</span>
                 <input
                   type="text"
                   placeholder="Search pieces, brands, keywords..."
@@ -580,7 +580,7 @@ export default function App() {
                     style={{
                       background: "none",
                       border: "none",
-                      color: "#5A2170",
+                      color: "#7C1D3E",
                       cursor: "pointer",
                       fontSize: "12px",
                       fontWeight: 600,
@@ -606,13 +606,13 @@ export default function App() {
           <main style={css.main}>
             {loading ? (
               <div style={{ ...css.card, textAlign: "center", padding: "36px 20px" }}>
-                <p style={{ margin: 0, color: "#5A2170", fontSize: "14px", ...css.sans }}>
+                <p style={{ margin: 0, color: "#7C1D3E", fontSize: "14px", ...css.sans }}>
                   Gathering your collection...
                 </p>
               </div>
             ) : boutiqueProducts.length === 0 ? (
               <div style={{ ...css.card, textAlign: "center", padding: "36px 20px" }}>
-                <p style={{ margin: 0, color: "#52385E", fontSize: "15px" }}>
+                <p style={{ margin: 0, color: "#5C3A47", fontSize: "15px" }}>
                   No matching pieces found.
                 </p>
               </div>
@@ -633,7 +633,7 @@ export default function App() {
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
-                              color: "#5A2170",
+                              color: "#7C1D3E",
                               fontSize: "12px",
                               ...css.sans,
                             }}
@@ -668,7 +668,7 @@ export default function App() {
               style={{
                 fontSize: "12px",
                 letterSpacing: "0.22em",
-                color: "#3B154A",
+                color: "#5A122A",
                 marginBottom: "6px",
                 textTransform: "uppercase",
                 fontWeight: 600,
@@ -682,7 +682,7 @@ export default function App() {
                 maxWidth: "460px",
                 fontSize: "12px",
                 lineHeight: 1.6,
-                color: "#52385E",
+                color: "#5C3A47",
                 ...css.sans,
               }}
             >
@@ -692,7 +692,7 @@ export default function App() {
               style={{
                 fontSize: "10px",
                 letterSpacing: "0.2em",
-                color: "#7B4B94",
+                color: "#8E5A6C",
                 textTransform: "uppercase",
                 ...css.sans,
               }}
@@ -708,7 +708,7 @@ export default function App() {
           <div
             style={{
               backgroundColor: "#FFFFFF",
-              borderBottom: "1px solid #E9D8F7",
+              borderBottom: "1px solid #EAD6CE",
               padding: "14px 16px",
             }}
           >
@@ -720,7 +720,7 @@ export default function App() {
                   background: "none",
                   border: "none",
                   padding: 0,
-                  color: "#5A2170",
+                  color: "#7C1D3E",
                   fontSize: "11px",
                   letterSpacing: "0.18em",
                   textTransform: "uppercase",
@@ -746,7 +746,7 @@ export default function App() {
                   margin: 0,
                   fontSize: "10px",
                   letterSpacing: "0.24em",
-                  color: "#5A2170",
+                  color: "#7C1D3E",
                   textTransform: "uppercase",
                   ...css.sans,
                 }}
@@ -813,7 +813,7 @@ export default function App() {
                       fontSize: "13px",
                       letterSpacing: "0.2em",
                       textTransform: "uppercase",
-                      color: "#FCF9FF",
+                      color: "#FFF9F5",
                     }}
                   >
                     ATELIER MANAGER
@@ -821,7 +821,7 @@ export default function App() {
                   <div
                     style={{
                       fontSize: "12px",
-                      color: "#DFC4F5",
+                      color: "#F5D7A1",
                       wordBreak: "break-all",
                       ...css.sans,
                     }}
@@ -863,7 +863,7 @@ export default function App() {
               }}
             >
               <span style={{ ...css.label, fontSize: "11px" }}>TOTAL ITEMS IN COLLECTION</span>
-              <span style={{ fontSize: "22px", color: "#3B154A" }}>{products.length}</span>
+              <span style={{ fontSize: "22px", color: "#5A122A" }}>{products.length}</span>
             </div>
 
             <div
@@ -934,7 +934,7 @@ export default function App() {
                       }}
                     />
                     {uploadingPhoto && (
-                      <div style={{ fontSize: "12px", color: "#5A2170", ...css.sans }}>
+                      <div style={{ fontSize: "12px", color: "#7C1D3E", ...css.sans }}>
                         Compressing photo...
                       </div>
                     )}
@@ -956,7 +956,7 @@ export default function App() {
                             height: "76px",
                             borderRadius: "10px",
                             objectFit: "cover",
-                            border: "1px solid #DEC9F0",
+                            border: "1px solid #E2C8BC",
                           }}
                         />
                         <button
@@ -1055,7 +1055,7 @@ export default function App() {
                           width: "60px",
                           height: "60px",
                           borderRadius: "10px",
-                          backgroundColor: "#F4EBFB",
+                          backgroundColor: "#F8ECE7",
                           overflow: "hidden",
                           flexShrink: 0,
                         }}
@@ -1073,7 +1073,7 @@ export default function App() {
                         <div
                           style={{
                             fontSize: "15px",
-                            color: "#260D30",
+                            color: "#2A0D18",
                             whiteSpace: "nowrap",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
@@ -1090,7 +1090,7 @@ export default function App() {
                               display: "inline-block",
                               marginTop: "4px",
                               fontSize: "12px",
-                              color: "#5A2170",
+                              color: "#7C1D3E",
                               textDecoration: "underline",
                               maxWidth: "100%",
                               overflow: "hidden",
@@ -1114,9 +1114,9 @@ export default function App() {
                           width: "36px",
                           height: "36px",
                           borderRadius: "999px",
-                          border: "1px solid #DEC9F0",
-                          backgroundColor: "#FFFFFF",
-                          color: "#431754",
+                          border: "1px solid #E2C8BC",
+                          backgroundColor: "#FFFDFB",
+                          color: "#7C1D3E",
                           cursor: "pointer",
                         }}
                       >
@@ -1130,9 +1130,9 @@ export default function App() {
                           width: "36px",
                           height: "36px",
                           borderRadius: "999px",
-                          border: "1px solid #DEC9F0",
-                          backgroundColor: "#FFFFFF",
-                          color: "#52385E",
+                          border: "1px solid #E2C8BC",
+                          backgroundColor: "#FFFDFB",
+                          color: "#5C3A47",
                           cursor: "pointer",
                         }}
                       >
