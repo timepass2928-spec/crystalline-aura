@@ -677,8 +677,11 @@ const css = {
     flexWrap: "wrap",
   },
   buyBtn: {
-    flex: 1,
-    minWidth: "90px",
+        flex: "0 0 auto",
+    height: "36px",
+    minHeight: "36px",
+    maxHeight: "36px",
+    width: "100%",
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
@@ -687,7 +690,7 @@ const css = {
     color: "#FFF9F5",
     border: "1px solid #C8964E",
     borderRadius: "999px",
-    padding: "8px 10px",
+    padding: "0 12px",
     fontSize: "9.5px",
     letterSpacing: "0.12em",
     textTransform: "uppercase",
@@ -695,6 +698,7 @@ const css = {
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     boxSizing: "border-box",
     whiteSpace: "nowrap",
+    
   },
   peekBtn: {
     backgroundColor: "#FDF5F0",
