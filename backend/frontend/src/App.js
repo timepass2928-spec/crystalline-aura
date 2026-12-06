@@ -42,8 +42,33 @@ const JEWELLERY_KEYWORDS = [
   "brooch",
 ];
 
+const APPAREL_WORDS = [
+  "dress",
+  "kaftan",
+  "kurta",
+  "kurti",
+  "gown",
+  "top",
+  "tunic",
+  "shirt",
+  "blouse",
+  "saree",
+  "lehenga",
+  "palazzo",
+  "trouser",
+  "pant",
+  "jeans",
+  "skirt",
+  "jumpsuit",
+  "co-ord",
+  "coord",
+  "suit",
+  "maxi",
+  "midi",
+  "anarkali",
+];
+
 const ACCESSORY_KEYWORDS = [
-  "bag",
   "handbag",
   "clutch",
   "tote",
@@ -54,14 +79,15 @@ const ACCESSORY_KEYWORDS = [
   "sandal",
   "flat",
   "jutti",
-  "shoe",
   "stiletto",
   "wedge",
   "sunglass",
-  "belt",
   "hair clip",
   "scrunchie",
   "watch",
+  "bag",
+  "shoe",
+  "belt",
 ];
 
 function normalizeUrl(rawUrl) {
@@ -72,9 +98,21 @@ function normalizeUrl(rawUrl) {
 }
 
 function classifyPiece(item) {
-  const text = `${item.title || ""} ${item.details || ""}`.toLowerCase();
-  if (JEWELLERY_KEYWORDS.some((kw) => text.includes(kw))) return "jewellery";
-  if (ACCESSORY_KEYWORDS.some((kw) => text.includes(kw))) return "accessory";
+  const title = (item.title || "").toLowerCase();
+  const details = (item.details || "").toLowerCase();
+  const combined = `${title} ${details}`;
+
+  if (JEWELLERY_KEYWORDS.some((kw) => combined.includes(kw))) {
+    return "jewellery";
+  }
+
+  const isApparel = APPAREL_WORDS.some((word) => title.includes(word));
+  const hasRealAccessory = ACCESSORY_KEYWORDS.some((kw) => title.includes(kw));
+
+  if (hasRealAccessory && !isApparel) {
+    return "accessory";
+  }
+
   return "outfit";
 }
 
@@ -1628,3 +1666,4 @@ export default function App() {
     </div>
   );
 }
+                                               
