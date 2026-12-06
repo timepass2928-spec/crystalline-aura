@@ -21,31 +21,6 @@ const emptyForm = {
   productUrl: "",
 };
 
-const OUTFIT_KEYWORDS = [
-  "dress",
-  "gown",
-  "kurta",
-  "kurti",
-  "kaftan",
-  "co-ord",
-  "coord",
-  "set",
-  "suit",
-  "saree",
-  "lehenga",
-  "top",
-  "shirt",
-  "blouse",
-  "jeans",
-  "trouser",
-  "pant",
-  "skirt",
-  "jumpsuit",
-  "maxi",
-  "midi",
-  "anarkali",
-];
-
 const JEWELLERY_KEYWORDS = [
   "earring",
   "jhumka",
@@ -78,17 +53,14 @@ const ACCESSORY_KEYWORDS = [
   "heel",
   "sandal",
   "flat",
-  "juttis",
   "jutti",
   "shoe",
   "stiletto",
   "wedge",
   "sunglass",
   "belt",
-  "scarf",
-  "dupatta",
-  "hair",
-  "clip",
+  "hair clip",
+  "scrunchie",
   "watch",
 ];
 
@@ -103,7 +75,6 @@ function classifyPiece(item) {
   const text = `${item.title || ""} ${item.details || ""}`.toLowerCase();
   if (JEWELLERY_KEYWORDS.some((kw) => text.includes(kw))) return "jewellery";
   if (ACCESSORY_KEYWORDS.some((kw) => text.includes(kw))) return "accessory";
-  if (OUTFIT_KEYWORDS.some((kw) => text.includes(kw))) return "outfit";
   return "outfit";
 }
 
@@ -1656,4 +1627,4 @@ export default function App() {
       )}
     </div>
   );
-}
+}vv
