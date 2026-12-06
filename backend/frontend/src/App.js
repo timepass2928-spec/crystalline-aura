@@ -117,6 +117,7 @@ const css = {
   lightPillBtn: { backgroundColor: "#FFFFFF", color: "#3F3F46", border: "1px solid #E4DFD5", borderRadius: "999px", padding: "10px 16px", fontSize: "11px", letterSpacing: "0.15em", textTransform: "uppercase", cursor: "pointer", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", boxSizing: "border-box" },
   footer: { backgroundColor: "#FFFFFF", borderTop: "1px solid #EAE5DC", padding: "24px 16px", textAlign: "center", width: "100%", boxSizing: "border-box" },
 };
+
 export default function App() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -268,7 +269,8 @@ export default function App() {
       (item.productUrl || "").toLowerCase().includes(term)
     );
   });
-    return (
+
+  return (
     <div style={css.page}>
       {banner && (
         <div
@@ -332,8 +334,7 @@ export default function App() {
                       background: "none",
                       border: "none",
                       color: "#71717A",
-                      cursor
-                                            cursor: "pointer",
+                      cursor: "pointer",
                       fontSize: "12px",
                       ...css.sans,
                     }}
@@ -473,6 +474,9 @@ export default function App() {
               © 2026 CRYSTALLINE AURA
             </div>
           </footer>
+        </>
+      )}
+
       {view === "login" && (
         <>
           <div
@@ -918,5 +922,4 @@ export default function App() {
       )}
     </div>
   );
-                    }
-                          
+}
