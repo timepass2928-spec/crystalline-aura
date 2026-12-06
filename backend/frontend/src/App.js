@@ -21,11 +21,97 @@ const emptyForm = {
   productUrl: "",
 };
 
+const OUTFIT_KEYWORDS = [
+  "dress",
+  "gown",
+  "kurta",
+  "kurti",
+  "kaftan",
+  "co-ord",
+  "coord",
+  "set",
+  "suit",
+  "saree",
+  "lehenga",
+  "top",
+  "shirt",
+  "blouse",
+  "jeans",
+  "trouser",
+  "pant",
+  "skirt",
+  "jumpsuit",
+  "maxi",
+  "midi",
+  "anarkali",
+];
+
+const JEWELLERY_KEYWORDS = [
+  "earring",
+  "jhumka",
+  "hoop",
+  "stud",
+  "necklace",
+  "choker",
+  "pendant",
+  "chain",
+  "ring",
+  "bracelet",
+  "bangle",
+  "kangan",
+  "anklet",
+  "jewel",
+  "jewelry",
+  "jewellery",
+  "mangtikka",
+  "brooch",
+];
+
+const ACCESSORY_KEYWORDS = [
+  "bag",
+  "handbag",
+  "clutch",
+  "tote",
+  "sling",
+  "purse",
+  "potli",
+  "heel",
+  "sandal",
+  "flat",
+  "juttis",
+  "jutti",
+  "shoe",
+  "stiletto",
+  "wedge",
+  "sunglass",
+  "belt",
+  "scarf",
+  "dupatta",
+  "hair",
+  "clip",
+  "watch",
+];
+
 function normalizeUrl(rawUrl) {
   const trimmed = (rawUrl || "").trim();
   if (!trimmed) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
+}
+
+function classifyPiece(item) {
+  const text = `${item.title || ""} ${item.details || ""}`.toLowerCase();
+  if (JEWELLERY_KEYWORDS.some((kw) => text.includes(kw))) return "jewellery";
+  if (ACCESSORY_KEYWORDS.some((kw) => text.includes(kw))) return "accessory";
+  if (OUTFIT_KEYWORDS.some((kw) => text.includes(kw))) return "outfit";
+  return "outfit";
+}
+
+function pickRandom(list, excludeId = null) {
+  if (!list || list.length === 0) return null;
+  const filtered =
+    list.length > 1 && excludeId ? list.filter((item) => item.id !== excludeId) : list;
+  return filtered[Math.floor(Math.random() * filtered.length)];
 }
 
 function compressImageFile(file) {
@@ -200,7 +286,7 @@ const css = {
     color: "#FFF9F5",
     border: "1px solid #D4A359",
     borderRadius: "999px",
-    padding: "5px 14px",
+    padding: "6px 15px",
     fontSize: "10.5px",
     letterSpacing: "0.14em",
     textTransform: "uppercase",
@@ -216,6 +302,53 @@ const css = {
     margin: "0 auto",
     padding: "24px 16px 44px",
     boxSizing: "border-box",
+  },
+  outfitStudioCard: {
+    background: "linear-gradient(135deg, #FFFDFB 0%, #F7EAE3 100%)",
+    border: "1.5px solid #D4A359",
+    borderRadius: "24px",
+    padding: "18px",
+    marginBottom: "26px",
+    boxShadow: "0 14px 32px rgba(90, 18, 42, 0.12)",
+  },
+  outfitStudioHeader: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "10px",
+    flexWrap: "wrap",
+    marginBottom: "14px",
+    paddingBottom: "10px",
+    borderBottom: "1px solid #E8D2C5",
+  },
+  outfitSlotsGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+    gap: "14px",
+  },
+  outfitSlotCard: {
+    backgroundColor: "#FFFFFF",
+    border: "1px solid #E5CFC3",
+    borderRadius: "16px",
+    padding: "12px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    boxShadow: "0 4px 12px rgba(90, 18, 42, 0.05)",
+  },
+  slotTag: {
+    display: "inline-block",
+    alignSelf: "flex-start",
+    backgroundColor: "#F6E7E0",
+    color: "#6E1835",
+    border: "1px solid #DFC2A8",
+    borderRadius: "999px",
+    padding: "3px 10px",
+    fontSize: "9.5px",
+    letterSpacing: "0.16em",
+    textTransform: "uppercase",
+    fontWeight: 600,
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   productGrid: {
     display: "grid",
@@ -343,18 +476,6 @@ const css = {
     textTransform: "uppercase",
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
-  spotlightBox: {
-    background: "linear-gradient(135deg, #FFFDFB 0%, #F7EAE3 100%)",
-    border: "1.5px solid #D4A359",
-    borderRadius: "22px",
-    padding: "16px",
-    marginBottom: "24px",
-    display: "flex",
-    alignItems: "center",
-    gap: "18px",
-    flexWrap: "wrap",
-    boxShadow: "0 12px 28px rgba(90, 18, 42, 0.1)",
   },
   modalBackdrop: {
     position: "fixed",
@@ -491,7 +612,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [hoveredId, setHoveredId] = useState(null);
   const [selectedPiece, setSelectedPiece] = useState(null);
-  const [spotlightPiece, setSpotlightPiece] = useState(null);
+  const [styledLook, setStyledLook] = useState(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -529,14 +650,32 @@ export default function App() {
     }, 3200);
   }
 
-  function handlePickSpotlight() {
+  function handleBuildOutfit() {
     if (products.length === 0) return;
-    const pool =
-      products.length > 1 && spotlightPiece
-        ? products.filter((p) => p.id !== spotlightPiece.id)
-        : products;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    setSpotlightPiece(chosen);
+
+    const outfits = products.filter((p) => classifyPiece(p) === "outfit");
+    const jewellery = products.filter((p) => classifyPiece(p) === "jewellery");
+    const accessories = products.filter((p) => classifyPiece(p) === "accessory");
+
+    const chosenOutfit = pickRandom(
+      outfits.length > 0 ? outfits : products,
+      styledLook?.outfit?.id
+    );
+
+    const usedIds = new Set(chosenOutfit ? [chosenOutfit.id] : []);
+
+    const jewelleryPool = jewellery.filter((p) => !usedIds.has(p.id));
+    const chosenJewellery = pickRandom(jewelleryPool, styledLook?.jewellery?.id);
+    if (chosenJewellery) usedIds.add(chosenJewellery.id);
+
+    const accessoryPool = accessories.filter((p) => !usedIds.has(p.id));
+    const chosenAccessory = pickRandom(accessoryPool, styledLook?.accessory?.id);
+
+    setStyledLook({
+      outfit: chosenOutfit,
+      jewellery: chosenJewellery,
+      accessory: chosenAccessory,
+    });
   }
 
   function handleLogin(e) {
@@ -649,6 +788,14 @@ export default function App() {
     );
   });
 
+  const outfitSlots = styledLook
+    ? [
+        { role: "The Outfit", item: styledLook.outfit },
+        { role: "The Jewellery", item: styledLook.jewellery },
+        { role: "The Accessory", item: styledLook.accessory },
+      ].filter((slot) => Boolean(slot.item))
+    : [];
+
   return (
     <div style={css.page}>
       {banner && (
@@ -730,7 +877,13 @@ export default function App() {
                 <img
                   src={selectedPiece.imageUrl}
                   alt={selectedPiece.title}
-                  style={{ width: "100%", height: "100%", maxHeight: "420px", objectFit: "cover", display: "block" }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    maxHeight: "420px",
+                    objectFit: "cover",
+                    display: "block",
+                  }}
                 />
               </div>
             )}
@@ -817,70 +970,115 @@ export default function App() {
           <div style={css.ribbon}>
             <span>You are already radiant—fashion is just the joy of playing with it.</span>
             {products.length > 0 && (
-              <button type="button" style={css.inspireBtn} onClick={handlePickSpotlight}>
-                ✦ Style Me Today
+              <button type="button" style={css.inspireBtn} onClick={handleBuildOutfit}>
+                ✦ Style Me Complete Look
               </button>
             )}
           </div>
 
           <main style={css.main}>
-            {spotlightPiece && (
-              <div style={css.spotlightBox}>
-                {spotlightPiece.imageUrl && (
-                  <img
-                    src={spotlightPiece.imageUrl}
-                    alt={spotlightPiece.title}
-                    onClick={() => setSelectedPiece(spotlightPiece)}
-                    style={{
-                      width: "96px",
-                      height: "110px",
-                      borderRadius: "14px",
-                      objectFit: "cover",
-                      border: "1px solid #D4A359",
-                      cursor: "pointer",
-                      flexShrink: 0,
-                    }}
-                  />
-                )}
-                <div style={{ flex: 1, minWidth: "200px" }}>
-                  <div
-                    style={{
-                      fontSize: "10px",
-                      letterSpacing: "0.2em",
-                      textTransform: "uppercase",
-                      color: "#7C1D3E",
-                      fontWeight: 600,
-                      marginBottom: "4px",
-                      ...css.sans,
-                    }}
-                  >
-                    ✦ TODAY&apos;S MAIN CHARACTER PICK
+            {styledLook && outfitSlots.length > 0 && (
+              <section style={css.outfitStudioCard}>
+                <div style={css.outfitStudioHeader}>
+                  <div>
+                    <div
+                      style={{
+                        fontSize: "10px",
+                        letterSpacing: "0.22em",
+                        textTransform: "uppercase",
+                        color: "#7C1D3E",
+                        fontWeight: 700,
+                        ...css.sans,
+                      }}
+                    >
+                      ✦ YOUR CURATED COMPLETE LOOK
+                    </div>
+                    <div style={{ fontSize: "15px", color: "#2A0D18", marginTop: "2px" }}>
+                      Styled straight from the Crystalline Aura collection
+                    </div>
                   </div>
-                  <div style={{ fontSize: "18px", color: "#2A0D18", marginBottom: "8px" }}>
-                    {spotlightPiece.title}
-                  </div>
+
                   <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    {normalizeUrl(spotlightPiece.productUrl) && (
-                      <a
-                        href={normalizeUrl(spotlightPiece.productUrl)}
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ ...css.buyBtn, flex: "none" }}
-                      >
-                        <span>VIEW PIECE</span>
-                        <span>✦</span>
-                      </a>
-                    )}
+                    <button type="button" style={css.inspireBtn} onClick={handleBuildOutfit}>
+                      ↻ Restyle Look
+                    </button>
                     <button
                       type="button"
                       style={css.peekBtn}
-                      onClick={() => setSpotlightPiece(null)}
+                      onClick={() => setStyledLook(null)}
                     >
-                      Hide
+                      Close
                     </button>
                   </div>
                 </div>
-              </div>
+
+                <div style={css.outfitSlotsGrid}>
+                  {outfitSlots.map(({ role, item }) => {
+                    const href = normalizeUrl(item.productUrl);
+                    return (
+                      <div key={`${role}-${item.id}`} style={css.outfitSlotCard}>
+                        <span style={css.slotTag}>{role}</span>
+
+                        <div
+                          onClick={() => setSelectedPiece(item)}
+                          style={{
+                            width: "100%",
+                            aspectRatio: "4 / 4.2",
+                            borderRadius: "12px",
+                            overflow: "hidden",
+                            backgroundColor: "#F8ECE7",
+                            border: "1px solid #F1DDD4",
+                            cursor: "pointer",
+                          }}
+                        >
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.title}
+                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                width: "100%",
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                color: "#7C1D3E",
+                                fontSize: "12px",
+                                ...css.sans,
+                              }}
+                            >
+                              No image
+                            </div>
+                          )}
+                        </div>
+
+                        <div
+                          onClick={() => setSelectedPiece(item)}
+                          style={{
+                            fontSize: "15px",
+                            color: "#2A0D18",
+                            lineHeight: 1.35,
+                            cursor: "pointer",
+                            flex: 1,
+                          }}
+                        >
+                          {item.title}
+                        </div>
+
+                        {href && (
+                          <a href={href} target="_blank" rel="noreferrer" style={css.buyBtn}>
+                            <span>VIEW PIECE</span>
+                            <span>✦</span>
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
 
             {loading ? (
