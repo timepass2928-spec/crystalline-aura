@@ -70,7 +70,7 @@ function compressImageFile(file) {
   });
 }
 
-function HexEmblem({ size = 36 }) {
+function HexEmblem({ size = 38 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
       <polygon
@@ -95,6 +95,7 @@ const css = {
   page: {
     minHeight: "100vh",
     backgroundColor: "#FBF6F3",
+    backgroundImage: "radial-gradient(circle at top right, #F4E3DC 0%, #FBF6F3 45%)",
     color: "#2A0D18",
     fontFamily: "Georgia, 'Times New Roman', serif",
     display: "flex",
@@ -106,29 +107,31 @@ const css = {
   },
   sans: { fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" },
   header: {
-    background: "linear-gradient(135deg, #5A122A 0%, #7C1D3E 55%, #4A0E22 100%)",
+    background: "radial-gradient(circle at 20% 20%, #8C2347 0%, #5A122A 55%, #3B0A1B 100%)",
     borderBottom: "2px solid #D4A359",
-    padding: "18px 16px 20px",
+    padding: "20px 16px 22px",
     width: "100%",
     boxSizing: "border-box",
     color: "#FFF9F5",
+    boxShadow: "0 10px 30px rgba(59, 10, 27, 0.18)",
   },
-  headerInner: { maxWidth: "980px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
+  headerInner: { maxWidth: "1020px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
   brandRow: {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
     gap: "12px",
-    marginBottom: "14px",
+    marginBottom: "16px",
   },
   brandLeft: { display: "flex", alignItems: "center", gap: "12px", minWidth: 0 },
   brandTitle: {
     margin: 0,
-    fontSize: "18px",
-    letterSpacing: "0.22em",
+    fontSize: "19px",
+    letterSpacing: "0.24em",
     fontWeight: 500,
     color: "#FFF9F5",
     textTransform: "uppercase",
+    textShadow: "0 2px 10px rgba(0,0,0,0.25)",
   },
   stealthAtelierBtn: {
     background: "none",
@@ -149,12 +152,12 @@ const css = {
     justifyContent: "space-between",
     gap: "10px",
     backgroundColor: "#FFFDFB",
-    border: "1px solid #E7C896",
+    border: "1.5px solid #E5B869",
     borderRadius: "999px",
     padding: "10px 16px",
     width: "100%",
     boxSizing: "border-box",
-    boxShadow: "0 6px 20px rgba(34, 6, 16, 0.16)",
+    boxShadow: "0 8px 24px rgba(34, 6, 16, 0.22)",
   },
   searchInput: {
     flex: 1,
@@ -179,53 +182,114 @@ const css = {
   ribbon: {
     backgroundColor: "#F4E4DC",
     borderBottom: "1px solid #E5C8B8",
-    padding: "10px 16px",
+    padding: "11px 16px",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    gap: "14px",
+    flexWrap: "wrap",
     textAlign: "center",
-    fontSize: "12px",
-    letterSpacing: "0.06em",
-    color: "#6E1835",
+    fontSize: "12.5px",
+    letterSpacing: "0.05em",
+    color: "#5A122A",
     fontStyle: "italic",
     fontFamily: "Georgia, 'Times New Roman', serif",
   },
+  inspireBtn: {
+    background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)",
+    color: "#FFF9F5",
+    border: "1px solid #D4A359",
+    borderRadius: "999px",
+    padding: "5px 14px",
+    fontSize: "10.5px",
+    letterSpacing: "0.14em",
+    textTransform: "uppercase",
+    fontStyle: "normal",
+    cursor: "pointer",
+    boxShadow: "0 4px 12px rgba(90, 18, 42, 0.18)",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  },
   main: {
     flex: 1,
-    maxWidth: "980px",
+    maxWidth: "1020px",
     width: "100%",
     margin: "0 auto",
-    padding: "22px 16px 40px",
+    padding: "24px 16px 44px",
     boxSizing: "border-box",
   },
   productGrid: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
-    gap: "20px",
+    gridTemplateColumns: "repeat(auto-fill, minmax(255px, 1fr))",
+    gap: "22px",
     width: "100%",
     boxSizing: "border-box",
   },
   productCard: {
     backgroundColor: "#FFFFFF",
     border: "1px solid #EAD6CE",
-    borderRadius: "18px",
+    borderRadius: "20px",
     padding: "12px",
     minWidth: 0,
     width: "100%",
     boxSizing: "border-box",
-    boxShadow: "0 6px 18px rgba(90, 18, 42, 0.06)",
+    boxShadow: "0 8px 22px rgba(90, 18, 42, 0.07)",
+    transition: "transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
+    display: "flex",
+    flexDirection: "column",
+  },
+  productCardHover: {
+    transform: "translateY(-5px)",
+    boxShadow: "0 16px 32px rgba(90, 18, 42, 0.15)",
+    borderColor: "#D4A359",
   },
   photoFrame: {
+    position: "relative",
     backgroundColor: "#F8ECE7",
-    borderRadius: "14px",
+    borderRadius: "15px",
     overflow: "hidden",
-    aspectRatio: "4 / 4.4",
+    aspectRatio: "4 / 4.5",
     width: "100%",
     marginBottom: "12px",
     boxSizing: "border-box",
     border: "1px solid #F1DDD4",
+    cursor: "pointer",
   },
-  productImg: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
+  productImg: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    display: "block",
+    transition: "transform 0.4s ease",
+  },
+  badgeTag: {
+    position: "absolute",
+    top: "10px",
+    left: "10px",
+    backgroundColor: "rgba(90, 18, 42, 0.88)",
+    color: "#F8DFA9",
+    border: "1px solid #D4A359",
+    borderRadius: "999px",
+    padding: "4px 10px",
+    fontSize: "9.5px",
+    letterSpacing: "0.14em",
+    textTransform: "uppercase",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  },
+  quickLookPill: {
+    position: "absolute",
+    bottom: "10px",
+    right: "10px",
+    backgroundColor: "rgba(255, 253, 251, 0.92)",
+    color: "#5A122A",
+    border: "1px solid #D4A359",
+    borderRadius: "999px",
+    padding: "5px 11px",
+    fontSize: "10px",
+    letterSpacing: "0.12em",
+    textTransform: "uppercase",
+    fontWeight: 600,
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  },
   productTitle: {
     margin: "0 0 8px",
     fontSize: "16px",
@@ -233,16 +297,25 @@ const css = {
     fontWeight: 500,
     color: "#2A0D18",
     wordBreak: "break-word",
+    cursor: "pointer",
   },
   productDetails: {
-    margin: "0 0 12px",
+    margin: "0 0 14px",
     fontSize: "13px",
     lineHeight: 1.5,
     color: "#5C3A47",
     whiteSpace: "pre-line",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    flex: 1,
+  },
+  cardActionsRow: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+    marginTop: "auto",
   },
   buyBtn: {
+    flex: 1,
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
@@ -251,12 +324,58 @@ const css = {
     color: "#FFF9F5",
     border: "1px solid #C8964E",
     borderRadius: "999px",
-    padding: "9px 18px",
+    padding: "9px 16px",
     fontSize: "11px",
     letterSpacing: "0.16em",
     textTransform: "uppercase",
     textDecoration: "none",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    boxSizing: "border-box",
+  },
+  peekBtn: {
+    backgroundColor: "#FDF5F0",
+    color: "#6E1835",
+    border: "1px solid #DFC2A8",
+    borderRadius: "999px",
+    padding: "9px 13px",
+    fontSize: "11px",
+    letterSpacing: "0.12em",
+    textTransform: "uppercase",
+    cursor: "pointer",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  },
+  spotlightBox: {
+    background: "linear-gradient(135deg, #FFFDFB 0%, #F7EAE3 100%)",
+    border: "1.5px solid #D4A359",
+    borderRadius: "22px",
+    padding: "16px",
+    marginBottom: "24px",
+    display: "flex",
+    alignItems: "center",
+    gap: "18px",
+    flexWrap: "wrap",
+    boxShadow: "0 12px 28px rgba(90, 18, 42, 0.1)",
+  },
+  modalBackdrop: {
+    position: "fixed",
+    inset: 0,
+    backgroundColor: "rgba(28, 6, 14, 0.68)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "16px",
+    zIndex: 60,
+  },
+  modalCard: {
+    backgroundColor: "#FFFDFB",
+    border: "2px solid #D4A359",
+    borderRadius: "24px",
+    maxWidth: "520px",
+    width: "100%",
+    maxHeight: "90vh",
+    overflowY: "auto",
+    padding: "18px",
+    boxShadow: "0 20px 50px rgba(0,0,0,0.35)",
     boxSizing: "border-box",
   },
   card: {
@@ -370,6 +489,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState("boutique");
   const [search, setSearch] = useState("");
+  const [hoveredId, setHoveredId] = useState(null);
+  const [selectedPiece, setSelectedPiece] = useState(null);
+  const [spotlightPiece, setSpotlightPiece] = useState(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -405,6 +527,16 @@ export default function App() {
     setTimeout(() => {
       setBanner((prev) => (prev === text ? "" : prev));
     }, 3200);
+  }
+
+  function handlePickSpotlight() {
+    if (products.length === 0) return;
+    const pool =
+      products.length > 1 && spotlightPiece
+        ? products.filter((p) => p.id !== spotlightPiece.id)
+        : products;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    setSpotlightPiece(chosen);
   }
 
   function handleLogin(e) {
@@ -532,7 +664,7 @@ export default function App() {
             padding: "10px 18px",
             borderRadius: "999px",
             fontSize: "13px",
-            zIndex: 50,
+            zIndex: 70,
             maxWidth: "90vw",
             textAlign: "center",
             boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
@@ -543,13 +675,96 @@ export default function App() {
         </div>
       )}
 
+      {selectedPiece && (
+        <div style={css.modalBackdrop} onClick={() => setSelectedPiece(null)}>
+          <div style={css.modalCard} onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "10px",
+                  letterSpacing: "0.2em",
+                  color: "#7C1D3E",
+                  textTransform: "uppercase",
+                  fontWeight: 600,
+                  ...css.sans,
+                }}
+              >
+                ✦ LOOKBOOK SPOTLIGHT
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedPiece(null)}
+                style={{
+                  background: "#F4E4DC",
+                  border: "1px solid #D4A359",
+                  borderRadius: "999px",
+                  width: "30px",
+                  height: "30px",
+                  color: "#5A122A",
+                  cursor: "pointer",
+                  fontWeight: 700,
+                }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {selectedPiece.imageUrl && (
+              <div
+                style={{
+                  borderRadius: "16px",
+                  overflow: "hidden",
+                  backgroundColor: "#F8ECE7",
+                  border: "1px solid #EAD6CE",
+                  marginBottom: "14px",
+                  maxHeight: "420px",
+                }}
+              >
+                <img
+                  src={selectedPiece.imageUrl}
+                  alt={selectedPiece.title}
+                  style={{ width: "100%", height: "100%", maxHeight: "420px", objectFit: "cover", display: "block" }}
+                />
+              </div>
+            )}
+
+            <h2 style={{ margin: "0 0 8px", fontSize: "20px", fontWeight: 500, color: "#2A0D18" }}>
+              {selectedPiece.title}
+            </h2>
+
+            {selectedPiece.details && (
+              <p style={{ ...css.productDetails, marginBottom: "16px" }}>{selectedPiece.details}</p>
+            )}
+
+            {normalizeUrl(selectedPiece.productUrl) && (
+              <a
+                href={normalizeUrl(selectedPiece.productUrl)}
+                target="_blank"
+                rel="noreferrer"
+                style={{ ...css.buyBtn, width: "100%", padding: "12px 18px" }}
+              >
+                <span>SHOP THIS PIECE</span>
+                <span>✦</span>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
       {view === "boutique" && (
         <>
           <header style={css.header}>
             <div style={css.headerInner}>
               <div style={css.brandRow}>
                 <div style={css.brandLeft}>
-                  <HexEmblem size={38} />
+                  <HexEmblem size={40} />
                   <div>
                     <h1 style={css.brandTitle}>CRYSTALLINE AURA</h1>
                   </div>
@@ -601,9 +816,73 @@ export default function App() {
 
           <div style={css.ribbon}>
             <span>You are already radiant—fashion is just the joy of playing with it.</span>
+            {products.length > 0 && (
+              <button type="button" style={css.inspireBtn} onClick={handlePickSpotlight}>
+                ✦ Style Me Today
+              </button>
+            )}
           </div>
 
           <main style={css.main}>
+            {spotlightPiece && (
+              <div style={css.spotlightBox}>
+                {spotlightPiece.imageUrl && (
+                  <img
+                    src={spotlightPiece.imageUrl}
+                    alt={spotlightPiece.title}
+                    onClick={() => setSelectedPiece(spotlightPiece)}
+                    style={{
+                      width: "96px",
+                      height: "110px",
+                      borderRadius: "14px",
+                      objectFit: "cover",
+                      border: "1px solid #D4A359",
+                      cursor: "pointer",
+                      flexShrink: 0,
+                    }}
+                  />
+                )}
+                <div style={{ flex: 1, minWidth: "200px" }}>
+                  <div
+                    style={{
+                      fontSize: "10px",
+                      letterSpacing: "0.2em",
+                      textTransform: "uppercase",
+                      color: "#7C1D3E",
+                      fontWeight: 600,
+                      marginBottom: "4px",
+                      ...css.sans,
+                    }}
+                  >
+                    ✦ TODAY&apos;S MAIN CHARACTER PICK
+                  </div>
+                  <div style={{ fontSize: "18px", color: "#2A0D18", marginBottom: "8px" }}>
+                    {spotlightPiece.title}
+                  </div>
+                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    {normalizeUrl(spotlightPiece.productUrl) && (
+                      <a
+                        href={normalizeUrl(spotlightPiece.productUrl)}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ ...css.buyBtn, flex: "none" }}
+                      >
+                        <span>VIEW PIECE</span>
+                        <span>✦</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      style={css.peekBtn}
+                      onClick={() => setSpotlightPiece(null)}
+                    >
+                      Hide
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {loading ? (
               <div style={{ ...css.card, textAlign: "center", padding: "36px 20px" }}>
                 <p style={{ margin: 0, color: "#7C1D3E", fontSize: "14px", ...css.sans }}>
@@ -618,13 +897,32 @@ export default function App() {
               </div>
             ) : (
               <div style={css.productGrid}>
-                {boutiqueProducts.map((item) => {
+                {boutiqueProducts.map((item, idx) => {
                   const href = normalizeUrl(item.productUrl);
+                  const isHovered = hoveredId === item.id;
                   return (
-                    <article key={item.id} style={css.productCard}>
-                      <div style={css.photoFrame}>
+                    <article
+                      key={item.id}
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onMouseLeave={() => setHoveredId(null)}
+                      style={{
+                        ...css.productCard,
+                        ...(isHovered ? css.productCardHover : {}),
+                      }}
+                    >
+                      <div style={css.photoFrame} onClick={() => setSelectedPiece(item)}>
+                        {idx < 3 && !search.trim() && (
+                          <span style={css.badgeTag}>✦ New In</span>
+                        )}
                         {item.imageUrl ? (
-                          <img src={item.imageUrl} alt={item.title} style={css.productImg} />
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            style={{
+                              ...css.productImg,
+                              transform: isHovered ? "scale(1.04)" : "scale(1)",
+                            }}
+                          />
                         ) : (
                           <div
                             style={{
@@ -641,18 +939,30 @@ export default function App() {
                             No image provided
                           </div>
                         )}
+                        <span style={css.quickLookPill}>Quick Look</span>
                       </div>
 
-                      <h2 style={css.productTitle}>{item.title}</h2>
+                      <h2 style={css.productTitle} onClick={() => setSelectedPiece(item)}>
+                        {item.title}
+                      </h2>
 
                       {item.details && <p style={css.productDetails}>{item.details}</p>}
 
-                      {href && (
-                        <a href={href} target="_blank" rel="noreferrer" style={css.buyBtn}>
-                          <span>VIEW PIECE</span>
-                          <span>✦</span>
-                        </a>
-                      )}
+                      <div style={css.cardActionsRow}>
+                        {href && (
+                          <a href={href} target="_blank" rel="noreferrer" style={css.buyBtn}>
+                            <span>VIEW PIECE</span>
+                            <span>✦</span>
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          style={css.peekBtn}
+                          onClick={() => setSelectedPiece(item)}
+                        >
+                          Details
+                        </button>
+                      </div>
                     </article>
                   );
                 })}
