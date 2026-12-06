@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { db } from "./firebase";
 import {
   addDoc,
@@ -865,10 +865,14 @@ export default function App() {
   const [collectionFilter, setCollectionFilter] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [lastEditedId, setLastEditedId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState("");
+
+  const editFormRef = useRef(null);
+  const rowRefs = useRef({});
 
   useEffect(() => {
     try {
@@ -894,6 +898,26 @@ export default function App() {
     );
     return () => unsub();
   }, []);
+
+  function scrollToElement(el, offset = 24) {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  }
+
+  function returnToRow(itemId) {
+    if (!itemId) return;
+    setLastEditedId(itemId);
+    setTimeout(() => {
+      const targetRow = rowRefs.current[itemId];
+      if (targetRow) {
+        scrollToElement(targetRow, 90);
+      }
+    }, 80);
+    setTimeout(() => {
+      setLastEditedId((prev) => (prev === itemId ? null : prev));
+    }, 2000);
+  }
 
   function showBanner(text) {
     setBanner(text);
@@ -1033,6 +1057,9 @@ export default function App() {
     setEditingId(null);
     setForm(emptyForm);
     setShowForm(true);
+    setTimeout(() => {
+      scrollToElement(editFormRef.current, 24);
+    }, 50);
   }
 
   function handleOpenEdit(item) {
@@ -1044,6 +1071,9 @@ export default function App() {
       productUrl: item.productUrl || "",
     });
     setShowForm(true);
+    setTimeout(() => {
+      scrollToElement(editFormRef.current, 24);
+    }, 50);
   }
 
   async function handleFileSelect(e) {
@@ -1082,19 +1112,23 @@ export default function App() {
       };
 
       if (editingId) {
-        await updateDoc(doc(db, PRODUCTS_COLLECTION, editingId), payload);
+        const targetId = editingId;
+        await updateDoc(doc(db, PRODUCTS_COLLECTION, targetId), payload);
         showBanner("Product updated");
+        setForm(emptyForm);
+        setEditingId(null);
+        setShowForm(false);
+        returnToRow(targetId);
       } else {
         await addDoc(collection(db, PRODUCTS_COLLECTION), {
           ...payload,
           createdAt: Date.now(),
         });
         showBanner("Product published to collection");
+        setForm(emptyForm);
+        setEditingId(null);
+        setShowForm(false);
       }
-
-      setForm(emptyForm);
-      setEditingId(null);
-      setShowForm(false);
     } catch {
       showBanner("Could not save product.");
     } finally {
@@ -1847,13 +1881,18 @@ export default function App() {
 
             {showForm && (
               <form
+                ref={editFormRef}
                 onSubmit={handleSaveProduct}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
                     e.preventDefault();
                   }
                 }}
-                style={{ ...css.card, marginBottom: "18px" }}
+                style={{
+                  ...css.card,
+                  marginBottom: "18px",
+                  border: "1.5px solid #D4A359",
+                }}
               >
                 <h3 style={{ margin: "0 0 14px", fontSize: "18px", fontWeight: 500 }}>
                   {editingId ? "Edit Product" : "Add New Product"}
@@ -1981,9 +2020,11 @@ export default function App() {
                       type="button"
                       style={css.lightPillBtn}
                       onClick={() => {
+                        const targetId = editingId;
                         setShowForm(false);
                         setEditingId(null);
                         setForm(emptyForm);
+                        if (targetId) returnToRow(targetId);
                       }}
                     >
                       Cancel
@@ -2013,9 +2054,13 @@ export default function App() {
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               {atelierProducts.map((item) => {
                 const href = normalizeUrl(item.productUrl);
+                const isHighlighted = lastEditedId === item.id;
                 return (
                   <div
                     key={item.id}
+                    ref={(el) => {
+                      rowRefs.current[item.id] = el;
+                    }}
                     style={{
                       ...css.card,
                       padding: "14px",
@@ -2023,6 +2068,12 @@ export default function App() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: "12px",
+                      ...(isHighlighted
+                        ? {
+                            borderColor: "#D4A359",
+                            backgroundColor: "#FDF5F0",
+                          }
+                        : {}),
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
