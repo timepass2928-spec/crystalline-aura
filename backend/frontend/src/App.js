@@ -26,14 +26,6 @@ const emptyForm = {
   productUrl: "",
 };
 
-const VIBES = [
-  { id: "any", label: "Any Vibe" },
-  { id: "festive", label: "Festive & Ethnic" },
-  { id: "brunch", label: "Brunch & Day" },
-  { id: "evening", label: "Evening & Party" },
-  { id: "everyday", label: "Everyday Chic" },
-];
-
 const JEWELLERY_KEYWORDS = [
   "earring",
   "jhumka",
@@ -72,30 +64,6 @@ const BOTTOM_KEYWORDS = [
   "culotte",
   "culottes",
   "dhoti",
-];
-
-const DRESS_OR_TOP_KEYWORDS = [
-  "dress",
-  "kaftan",
-  "kurta",
-  "kurti",
-  "gown",
-  "top",
-  "tops",
-  "tunic",
-  "shirt",
-  "blouse",
-  "saree",
-  "lehenga",
-  "jumpsuit",
-  "co-ord",
-  "coord",
-  "suit",
-  "maxi",
-  "midi",
-  "anarkali",
-  "tee",
-  "t-shirt",
 ];
 
 const BAG_KEYWORDS = [
@@ -142,89 +110,101 @@ const EXTRA_ACCESSORY_KEYWORDS = [
   "shawl",
 ];
 
-const VIBE_KEYWORDS = {
-  festive: [
-    "kurta",
-    "kurti",
-    "anarkali",
-    "saree",
-    "lehenga",
-    "palazzo",
-    "suit",
-    "jhumka",
-    "choker",
-    "mangtikka",
-    "bangle",
-    "kangan",
-    "potli",
-    "jutti",
-    "ethnic",
-    "festive",
-    "embroidered",
-    "silk",
-    "gold",
-  ],
-  brunch: [
-    "floral",
-    "kaftan",
-    "midi",
-    "maxi",
-    "dress",
-    "top",
-    "skirt",
-    "co-ord",
-    "coord",
-    "hoop",
-    "stud",
-    "tote",
-    "sling",
-    "sandal",
-    "flat",
-    "pastel",
-    "linen",
-    "cotton",
-    "day",
-    "brunch",
-  ],
-  evening: [
-    "gown",
-    "satin",
-    "sequin",
-    "velvet",
-    "party",
-    "evening",
-    "date",
-    "cocktail",
-    "clutch",
-    "heel",
-    "stiletto",
-    "pendant",
-    "bracelet",
-    "statement",
-    "black",
-    "maroon",
-    "wine",
-  ],
-  everyday: [
-    "jeans",
-    "trouser",
-    "pant",
-    "tee",
-    "t-shirt",
-    "shirt",
-    "top",
-    "casual",
-    "everyday",
-    "daily",
-    "watch",
-    "stud",
-    "chain",
-    "ring",
-    "flat",
-    "sneaker",
-    "comfortable",
-  ],
-};
+const VIBE_TAGS = [
+  {
+    label: "Festive & Ethnic",
+    words: [
+      "kurta",
+      "kurti",
+      "anarkali",
+      "saree",
+      "lehenga",
+      "palazzo",
+      "suit",
+      "jhumka",
+      "choker",
+      "mangtikka",
+      "bangle",
+      "kangan",
+      "potli",
+      "jutti",
+      "ethnic",
+      "festive",
+      "embroidered",
+      "silk",
+      "gold",
+    ],
+  },
+  {
+    label: "Brunch & Day",
+    words: [
+      "floral",
+      "kaftan",
+      "midi",
+      "maxi",
+      "dress",
+      "top",
+      "skirt",
+      "co-ord",
+      "coord",
+      "hoop",
+      "stud",
+      "tote",
+      "sling",
+      "sandal",
+      "flat",
+      "pastel",
+      "linen",
+      "cotton",
+      "day",
+      "brunch",
+    ],
+  },
+  {
+    label: "Evening & Party",
+    words: [
+      "gown",
+      "satin",
+      "sequin",
+      "velvet",
+      "party",
+      "evening",
+      "date",
+      "cocktail",
+      "clutch",
+      "heel",
+      "stiletto",
+      "pendant",
+      "bracelet",
+      "statement",
+      "black",
+      "maroon",
+      "wine",
+    ],
+  },
+  {
+    label: "Everyday Chic",
+    words: [
+      "jeans",
+      "trouser",
+      "pant",
+      "tee",
+      "t-shirt",
+      "shirt",
+      "top",
+      "casual",
+      "everyday",
+      "daily",
+      "watch",
+      "stud",
+      "chain",
+      "ring",
+      "flat",
+      "sneaker",
+      "comfortable",
+    ],
+  },
+];
 
 function normalizeUrl(rawUrl) {
   const trimmed = (rawUrl || "").trim();
@@ -254,99 +234,33 @@ function shuffleArray(list) {
   return copy;
 }
 
-function getSlotCategory(item) {
-  const title = (item.title || "").toLowerCase();
-  const details = (item.details || "").toLowerCase();
-  const text = `${title} ${details}`;
-
-  if (JEWELLERY_KEYWORDS.some((kw) => text.includes(kw))) {
-    return "jewellery";
-  }
-  if (BOTTOM_KEYWORDS.some((kw) => text.includes(kw))) {
-    return "bottom";
-  }
-  if (BAG_KEYWORDS.some((kw) => text.includes(kw))) {
-    return "bag";
-  }
-  if (FOOTWEAR_KEYWORDS.some((kw) => text.includes(kw))) {
-    return "footwear";
-  }
-  if (EXTRA_ACCESSORY_KEYWORDS.some((kw) => text.includes(kw))) {
-    return "extra";
-  }
-  if (DRESS_OR_TOP_KEYWORDS.some((kw) => text.includes(kw))) {
-    return "dress_top";
-  }
-  return "dress_top";
-}
-
-const SLOT_LABELS = {
-  dress_top: "The Outfit",
-  bottom: "The Bottoms",
-  jewellery: "The Jewellery",
-  bag: "The Bag",
-  footwear: "The Footwear",
-  extra: "The Finishing Touch",
-};
-
-function matchesVibe(item, vibeId) {
-  if (!vibeId || vibeId === "any") return true;
-  const text = `${item.title || ""} ${item.details || ""}`.toLowerCase();
-  const list = VIBE_KEYWORDS[vibeId] || [];
-  return list.some((kw) => text.includes(kw));
-}
-
 function suggestDetailsFromTitle(title) {
   const lower = (title || "").toLowerCase();
   if (!lower.trim()) return "";
 
   const tags = [];
-  const cat = getSlotCategory({ title: lower, details: "" });
-  if (cat === "jewellery") tags.push("Jewellery", "Statement Accent");
-  else if (cat === "bottom") tags.push("Bottoms", "Versatile Fit");
-  else if (cat === "bag") tags.push("Bag", "Carryall");
-  else if (cat === "footwear") tags.push("Footwear", "Step Chic");
-  else if (cat === "extra") tags.push("Accessory", "Finishing Touch");
-  else tags.push("Outfit", "Easy Styling");
+  if (JEWELLERY_KEYWORDS.some((kw) => lower.includes(kw))) {
+    tags.push("Jewellery", "Statement Accent");
+  } else if (BOTTOM_KEYWORDS.some((kw) => lower.includes(kw))) {
+    tags.push("Bottoms", "Versatile Fit");
+  } else if (BAG_KEYWORDS.some((kw) => lower.includes(kw))) {
+    tags.push("Bag", "Carryall");
+  } else if (FOOTWEAR_KEYWORDS.some((kw) => lower.includes(kw))) {
+    tags.push("Footwear", "Step Chic");
+  } else if (EXTRA_ACCESSORY_KEYWORDS.some((kw) => lower.includes(kw))) {
+    tags.push("Accessory", "Finishing Touch");
+  } else {
+    tags.push("Outfit", "Easy Styling");
+  }
 
-  Object.entries(VIBE_KEYWORDS).forEach(([vibeKey, words]) => {
+  VIBE_TAGS.forEach(({ label, words }) => {
     if (words.some((w) => lower.includes(w))) {
-      const label = VIBES.find((v) => v.id === vibeKey)?.label;
-      if (label) tags.push(label);
+      tags.push(label);
     }
   });
 
   const uniqueTags = Array.from(new Set(tags)).slice(0, 4);
   return uniqueTags.length ? `Tags: ${uniqueTags.join(" · ")}` : "Curated Piece";
-}
-
-function buildStylistNote(slots, vibeId) {
-  const vibeLabel = VIBES.find((v) => v.id === vibeId)?.label;
-  if (!slots || slots.length === 0) {
-    return "Effortless pairing pulled straight from your collection.";
-  }
-
-  const names = slots.map((s) => s.item.title);
-  let sentence = `Start with ${names[0]}`;
-  if (names.length === 2) {
-    sentence += ` and pair with ${names[1]}.`;
-  } else if (names.length > 2) {
-    sentence += `, layer ${names.slice(1, -1).join(", ")}, and finish with ${names[names.length - 1]}.`;
-  } else {
-    sentence += ".";
-  }
-
-  if (vibeId && vibeId !== "any" && vibeLabel) {
-    sentence += ` Tuned for ${vibeLabel.toLowerCase()} moments.`;
-  }
-  return sentence;
-}
-
-function pickRandom(list, excludeId = null) {
-  if (!list || list.length === 0) return null;
-  const filtered =
-    list.length > 1 && excludeId ? list.filter((item) => item.id !== excludeId) : list;
-  return filtered[Math.floor(Math.random() * filtered.length)];
 }
 
 function compressImageFile(file) {
@@ -516,33 +430,6 @@ const css = {
     fontStyle: "italic",
     fontFamily: "Georgia, 'Times New Roman', serif",
   },
-  vibeSelect: {
-    backgroundColor: "#FFFDFB",
-    color: "#5A122A",
-    border: "1px solid #D4A359",
-    borderRadius: "999px",
-    padding: "6px 12px",
-    fontSize: "11px",
-    letterSpacing: "0.08em",
-    fontStyle: "normal",
-    cursor: "pointer",
-    outline: "none",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
-  inspireBtn: {
-    background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)",
-    color: "#FFF9F5",
-    border: "1px solid #D4A359",
-    borderRadius: "999px",
-    padding: "6px 15px",
-    fontSize: "10.5px",
-    letterSpacing: "0.14em",
-    textTransform: "uppercase",
-    fontStyle: "normal",
-    cursor: "pointer",
-    boxShadow: "0 4px 12px rgba(90, 18, 42, 0.18)",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
   main: {
     flex: 1,
     maxWidth: "1280px",
@@ -558,70 +445,6 @@ const css = {
     gap: "10px",
     flexWrap: "wrap",
     marginBottom: "16px",
-  },
-  outfitStudioCard: {
-    background: "linear-gradient(135deg, #FFFDFB 0%, #F7EAE3 100%)",
-    border: "1.5px solid #D4A359",
-    borderRadius: "24px",
-    padding: "16px",
-    marginBottom: "24px",
-    boxShadow: "0 14px 32px rgba(90, 18, 42, 0.12)",
-  },
-  outfitStudioHeader: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "10px",
-    flexWrap: "wrap",
-    marginBottom: "10px",
-    paddingBottom: "10px",
-    borderBottom: "1px solid #E8D2C5",
-  },
-  stylistNoteBox: {
-    backgroundColor: "#FDF5F0",
-    border: "1px solid #E8D2C5",
-    borderRadius: "14px",
-    padding: "10px 14px",
-    marginBottom: "14px",
-    fontSize: "13px",
-    lineHeight: 1.5,
-    color: "#4A182B",
-    fontStyle: "italic",
-  },
-  outfitSlotsGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))",
-    gap: "12px",
-  },
-  outfitSlotCard: {
-    backgroundColor: "#FFFFFF",
-    border: "1px solid #E5CFC3",
-    borderRadius: "16px",
-    padding: "10px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    boxShadow: "0 4px 12px rgba(90, 18, 42, 0.05)",
-    minWidth: 0,
-  },
-  slotTopRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "6px",
-  },
-  slotTag: {
-    display: "inline-block",
-    backgroundColor: "#F6E7E0",
-    color: "#6E1835",
-    border: "1px solid #DFC2A8",
-    borderRadius: "999px",
-    padding: "3px 8px",
-    fontSize: "9px",
-    letterSpacing: "0.14em",
-    textTransform: "uppercase",
-    fontWeight: 600,
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   heartBtn: {
     width: "28px",
@@ -681,20 +504,6 @@ const css = {
     objectFit: "cover",
     display: "block",
     transition: "transform 0.4s ease",
-  },
-  badgeTag: {
-    position: "absolute",
-    top: "7px",
-    left: "7px",
-    backgroundColor: "rgba(90, 18, 42, 0.88)",
-    color: "#F8DFA9",
-    border: "1px solid #D4A359",
-    borderRadius: "999px",
-    padding: "3px 7px",
-    fontSize: "8px",
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   },
   cardHeartOverlay: {
     position: "absolute",
@@ -939,10 +748,8 @@ export default function App() {
   const [view, setView] = useState("boutique");
   const [search, setSearch] = useState("");
   const [onlySaved, setOnlySaved] = useState(false);
-  const [selectedVibe, setSelectedVibe] = useState("any");
   const [hoveredId, setHoveredId] = useState(null);
   const [selectedPiece, setSelectedPiece] = useState(null);
-  const [styledLook, setStyledLook] = useState(null);
 
   const [favorites, setFavorites] = useState(() => {
     try {
@@ -974,9 +781,9 @@ export default function App() {
   const hasShuffledInitially = useRef(shuffledProducts.length > 0);
 
   useEffect(() => {
-    const titleText = "Crystalline Aura — Curated Fashion, Jewellery & Looks";
+    const titleText = "Crystalline Aura — Curated Fashion & Jewellery";
     const descText =
-      "Discover Crystalline Aura: curated outfits, bottoms, jewellery, bags, footwear, and complete styled looks.";
+      "Discover Crystalline Aura: curated outfits, bottoms, jewellery, bags, and footwear.";
     document.title = titleText;
 
     const ensureMeta = (attrName, attrValue, content) => {
@@ -1123,103 +930,6 @@ export default function App() {
       showBanner(exists ? "Removed from saved" : "Saved to your favorites");
       return next;
     });
-  }
-
-  function handleBuildOutfit(overrideVibe = null) {
-    if (products.length < 2) {
-      showBanner("Add at least 2 products to style a look");
-      return;
-    }
-
-    const activeVibe = overrideVibe || selectedVibe;
-    const vibeMatches = products.filter((p) => matchesVibe(p, activeVibe));
-    const pool = vibeMatches.length >= 2 ? vibeMatches : products;
-
-    const categoryOrder = ["dress_top", "bottom", "jewellery", "bag", "footwear", "extra"];
-    const grouped = {};
-    categoryOrder.forEach((cat) => {
-      grouped[cat] = shuffleArray(pool.filter((item) => getSlotCategory(item) === cat));
-    });
-
-    const availableCategories = categoryOrder.filter((cat) => grouped[cat].length > 0);
-    const maxPossible = Math.min(6, availableCategories.length, pool.length);
-
-    if (maxPossible < 2) {
-      const twoDistinct = shuffleArray(pool).slice(0, 2);
-      const fallbackSlots = twoDistinct.map((item, idx) => ({
-        role: idx === 0 ? "The Anchor" : "The Pairing",
-        item,
-      }));
-      setStyledLook({
-        slots: fallbackSlots,
-        vibe: activeVibe,
-        note: buildStylistNote(fallbackSlots, activeVibe),
-      });
-      return;
-    }
-
-    const minCount = 2;
-    const desiredCount = Math.floor(Math.random() * (maxPossible - minCount + 1)) + minCount;
-
-    const chosenCategories = shuffleArray(availableCategories).slice(0, desiredCount);
-    const orderedCategories = categoryOrder.filter((cat) => chosenCategories.includes(cat));
-
-    const prevIds = new Set((styledLook?.slots || []).map((s) => s.item.id));
-    const usedIds = new Set();
-    const builtSlots = [];
-
-    orderedCategories.forEach((cat) => {
-      const candidates = grouped[cat].filter((item) => !usedIds.has(item.id));
-      if (candidates.length === 0) return;
-
-      const freshFirst = candidates.filter((item) => !prevIds.has(item.id));
-      const picked = pickRandom(freshFirst.length > 0 ? freshFirst : candidates);
-      if (picked) {
-        usedIds.add(picked.id);
-        builtSlots.push({
-          role: SLOT_LABELS[cat] || "Curated Piece",
-          item: picked,
-        });
-      }
-    });
-
-    setStyledLook({
-      slots: builtSlots,
-      vibe: activeVibe,
-      note: buildStylistNote(builtSlots, activeVibe),
-    });
-
-    if (vibeMatches.length < 2 && activeVibe !== "any") {
-      showBanner("Styled from full collection for this look");
-    }
-  }
-
-  async function handleCopyLook() {
-    if (!styledLook || !styledLook.slots?.length) return;
-    const lines = ["✦ Crystalline Aura Look"];
-    if (styledLook.note) lines.push(styledLook.note);
-
-    styledLook.slots.forEach((s) => {
-      lines.push(`${s.role}: ${s.item.title}`);
-    });
-
-    const links = styledLook.slots
-      .map((s) => {
-        const href = normalizeUrl(s.item.productUrl);
-        return href ? `${s.item.title}: ${href}` : null;
-      })
-      .filter(Boolean);
-
-    if (links.length > 0) {
-      lines.push("", "Links:", ...links);
-    }
-
-    try {
-      await navigator.clipboard.writeText(lines.join("\n"));
-      showBanner("Look copied to clipboard");
-    } catch {
-      showBanner("Could not copy automatically");
-    }
   }
 
   async function handleCopyItemLink(item) {
@@ -1382,8 +1092,6 @@ export default function App() {
       (item.productUrl || "").toLowerCase().includes(term)
     );
   });
-
-  const outfitSlots = styledLook?.slots || [];
 
   return (
     <div style={css.page}>
@@ -1591,161 +1299,9 @@ export default function App() {
 
           <div style={css.ribbon}>
             <span>You are already radiant—fashion is just the joy of playing with it.</span>
-            {products.length > 0 && (
-              <>
-                <select
-                  aria-label="Choose styling vibe"
-                  value={selectedVibe}
-                  onChange={(e) => {
-                    const nextVibe = e.target.value;
-                    setSelectedVibe(nextVibe);
-                    if (styledLook) {
-                      handleBuildOutfit(nextVibe);
-                    }
-                  }}
-                  style={css.vibeSelect}
-                >
-                  {VIBES.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  style={css.inspireBtn}
-                  onClick={() => handleBuildOutfit()}
-                >
-                  ✦ Style Me Complete Look
-                </button>
-              </>
-            )}
           </div>
 
           <main style={css.main}>
-            {styledLook && outfitSlots.length > 0 && (
-              <section style={css.outfitStudioCard}>
-                <div style={css.outfitStudioHeader}>
-                  <div>
-                    <div
-                      style={{
-                        fontSize: "10px",
-                        letterSpacing: "0.22em",
-                        textTransform: "uppercase",
-                        color: "#7C1D3E",
-                        fontWeight: 700,
-                        ...css.sans,
-                      }}
-                    >
-                      ✦ YOUR CURATED COMPLETE LOOK ({outfitSlots.length} PIECES)
-                    </div>
-                    <div style={{ fontSize: "15px", color: "#2A0D18", marginTop: "2px" }}>
-                      Styled straight from the Crystalline Aura collection
-                    </div>
-                  </div>
-
-                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    <button
-                      type="button"
-                      style={css.inspireBtn}
-                      onClick={() => handleBuildOutfit()}
-                    >
-                      ↻ Restyle Look
-                    </button>
-                    <button type="button" style={css.peekBtn} onClick={handleCopyLook}>
-                      Copy Look
-                    </button>
-                    <button
-                      type="button"
-                      style={css.peekBtn}
-                      onClick={() => setStyledLook(null)}
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-
-                {styledLook.note && <div style={css.stylistNoteBox}>“{styledLook.note}”</div>}
-
-                <div style={css.outfitSlotsGrid}>
-                  {outfitSlots.map(({ role, item }, idx) => {
-                    const href = normalizeUrl(item.productUrl);
-                    const isFav = favorites.includes(item.id);
-                    return (
-                      <div key={`${role}-${item.id}-${idx}`} style={css.outfitSlotCard}>
-                        <div style={css.slotTopRow}>
-                          <span style={css.slotTag}>{role}</span>
-                          <button
-                            type="button"
-                            aria-label="Save favorite"
-                            onClick={(e) => toggleFavorite(item.id, e)}
-                            style={css.heartBtn}
-                          >
-                            {isFav ? "♥" : "♡"}
-                          </button>
-                        </div>
-
-                        <div
-                          onClick={() => setSelectedPiece(item)}
-                          style={{
-                            width: "100%",
-                            aspectRatio: "4 / 4.2",
-                            borderRadius: "12px",
-                            overflow: "hidden",
-                            backgroundColor: "#F8ECE7",
-                            border: "1px solid #F1DDD4",
-                            cursor: "pointer",
-                          }}
-                        >
-                          {item.imageUrl ? (
-                            <img
-                              src={item.imageUrl}
-                              alt={item.title}
-                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                            />
-                          ) : (
-                            <div
-                              style={{
-                                width: "100%",
-                                height: "100%",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                color: "#7C1D3E",
-                                fontSize: "12px",
-                                ...css.sans,
-                              }}
-                            >
-                              No image
-                            </div>
-                          )}
-                        </div>
-
-                        <div
-                          onClick={() => setSelectedPiece(item)}
-                          style={{
-                            fontSize: "14px",
-                            color: "#2A0D18",
-                            lineHeight: 1.35,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {item.title}
-                        </div>
-
-                        {href && (
-                          <a href={href} target="_blank" rel="noreferrer" style={css.buyBtn}>
-                            <span>VIEW PIECE</span>
-                            <span>✦</span>
-                          </a>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
             {products.length > 0 && (
               <div style={css.toolbarRow}>
                 <button
