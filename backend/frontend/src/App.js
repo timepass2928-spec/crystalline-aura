@@ -13,6 +13,7 @@ import {
 
 const PRODUCTS_COLLECTION = "products";
 const FAVORITES_STORAGE_KEY = "crystalline_aura_favorites_v1";
+const CART_STORAGE_KEY = "crystalline_aura_cart_v1";
 const CACHE_STORAGE_KEY = "crystalline_aura_products_cache_v1";
 const MAX_IMAGE_CHARS = 750000;
 
@@ -47,25 +48,6 @@ const JEWELLERY_KEYWORDS = [
   "brooch",
 ];
 
-const BOTTOM_KEYWORDS = [
-  "pant",
-  "pants",
-  "trouser",
-  "trousers",
-  "jeans",
-  "palazzo",
-  "skirt",
-  "legging",
-  "leggings",
-  "jogger",
-  "joggers",
-  "short",
-  "shorts",
-  "culotte",
-  "culottes",
-  "dhoti",
-];
-
 const BAG_KEYWORDS = [
   "handbag",
   "clutch",
@@ -75,27 +57,6 @@ const BAG_KEYWORDS = [
   "potli",
   "bag",
   "backpack",
-];
-
-const FOOTWEAR_KEYWORDS = [
-  "heel",
-  "heels",
-  "sandal",
-  "sandals",
-  "flat",
-  "flats",
-  "jutti",
-  "stiletto",
-  "wedge",
-  "wedges",
-  "shoe",
-  "shoes",
-  "sneaker",
-  "sneakers",
-  "loafer",
-  "loafers",
-  "boot",
-  "boots",
 ];
 
 const EXTRA_ACCESSORY_KEYWORDS = [
@@ -114,84 +75,53 @@ const VIBE_TAGS = [
   {
     label: "Festive & Ethnic",
     words: [
-      "kurta",
-      "kurti",
-      "anarkali",
-      "saree",
-      "lehenga",
-      "palazzo",
-      "suit",
       "jhumka",
       "choker",
       "mangtikka",
       "bangle",
       "kangan",
       "potli",
-      "jutti",
       "ethnic",
       "festive",
       "embroidered",
-      "silk",
       "gold",
+      "pearl",
+      "kundan",
     ],
   },
   {
     label: "Brunch & Day",
     words: [
-      "floral",
-      "kaftan",
-      "midi",
-      "maxi",
-      "dress",
-      "top",
-      "skirt",
-      "co-ord",
-      "coord",
       "hoop",
       "stud",
       "tote",
       "sling",
-      "sandal",
-      "flat",
       "pastel",
-      "linen",
-      "cotton",
       "day",
       "brunch",
+      "minimal",
     ],
   },
   {
     label: "Evening & Party",
     words: [
-      "gown",
-      "satin",
-      "sequin",
-      "velvet",
       "party",
       "evening",
       "date",
       "cocktail",
       "clutch",
-      "heel",
-      "stiletto",
       "pendant",
       "bracelet",
       "statement",
       "black",
       "maroon",
       "wine",
+      "crystal",
     ],
   },
   {
     label: "Everyday Chic",
     words: [
-      "jeans",
-      "trouser",
-      "pant",
-      "tee",
-      "t-shirt",
-      "shirt",
-      "top",
       "casual",
       "everyday",
       "daily",
@@ -199,9 +129,7 @@ const VIBE_TAGS = [
       "stud",
       "chain",
       "ring",
-      "flat",
-      "sneaker",
-      "comfortable",
+      "classic",
     ],
   },
 ];
@@ -241,16 +169,12 @@ function suggestDetailsFromTitle(title) {
   const tags = [];
   if (JEWELLERY_KEYWORDS.some((kw) => lower.includes(kw))) {
     tags.push("Jewellery", "Statement Accent");
-  } else if (BOTTOM_KEYWORDS.some((kw) => lower.includes(kw))) {
-    tags.push("Bottoms", "Versatile Fit");
   } else if (BAG_KEYWORDS.some((kw) => lower.includes(kw))) {
     tags.push("Bag", "Carryall");
-  } else if (FOOTWEAR_KEYWORDS.some((kw) => lower.includes(kw))) {
-    tags.push("Footwear", "Step Chic");
   } else if (EXTRA_ACCESSORY_KEYWORDS.some((kw) => lower.includes(kw))) {
     tags.push("Accessory", "Finishing Touch");
   } else {
-    tags.push("Outfit", "Easy Styling");
+    tags.push("Accessory", "Curated Piece");
   }
 
   VIBE_TAGS.forEach(({ label, words }) => {
@@ -376,7 +300,21 @@ const css = {
     letterSpacing: "0.14em",
     textTransform: "uppercase",
     color: "#FFF9F5",
-    opacity: 0.25,
+    opacity: 0.4,
+    cursor: "pointer",
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    flexShrink: 0,
+  },
+  cartHeaderBtn: {
+    backgroundColor: "#FFFDFB",
+    color: "#5A122A",
+    border: "1px solid #E5B869",
+    borderRadius: "999px",
+    padding: "6px 12px",
+    fontSize: "11px",
+    fontWeight: 600,
+    letterSpacing: "0.1em",
+    textTransform: "uppercase",
     cursor: "pointer",
     fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     flexShrink: 0,
@@ -744,12 +682,14 @@ export default function App() {
       return [];
     }
   });
+  const [isSyncing, setIsSyncing] = useState(() => products.length === 0);
 
   const [view, setView] = useState("boutique");
   const [search, setSearch] = useState("");
   const [onlySaved, setOnlySaved] = useState(false);
   const [hoveredId, setHoveredId] = useState(null);
   const [selectedPiece, setSelectedPiece] = useState(null);
+  const [cartOpen, setCartOpen] = useState(false);
 
   const [favorites, setFavorites] = useState(() => {
     try {
@@ -761,8 +701,19 @@ export default function App() {
     }
   });
 
+  const [cart, setCart] = useState(() => {
+    try {
+      const raw = localStorage.getItem(CART_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [isUnlocked, setIsUnlocked] = useState(false);
 
@@ -781,9 +732,9 @@ export default function App() {
   const hasShuffledInitially = useRef(shuffledProducts.length > 0);
 
   useEffect(() => {
-    const titleText = "Crystalline Aura — Curated Fashion & Jewellery";
+    const titleText = "CRYSTALLINEAURA — Jewellery, Watches & Bags";
     const descText =
-      "Discover Crystalline Aura: curated outfits, bottoms, jewellery, bags, and footwear.";
+      "Discover CRYSTALLINEAURA: curated jewellery, watches, bags, and accessories.";
     document.title = titleText;
 
     const ensureMeta = (attrName, attrValue, content) => {
@@ -800,7 +751,7 @@ export default function App() {
     ensureMeta(
       "name",
       "keywords",
-      "crystallineaura, crystalline aura, fashion, jewellery, outfits, accessories"
+      "crystallineaura, jewellery, watches, bags, accessories"
     );
     ensureMeta("property", "og:title", titleText);
     ensureMeta("property", "og:description", descText);
@@ -816,7 +767,7 @@ export default function App() {
     scriptTag.textContent = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Crystalline Aura",
+      name: "CRYSTALLINEAURA",
       alternateName: ["crystallineaura", "CrystallineAura"],
       description: descText,
       url: window.location.origin,
@@ -833,6 +784,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // ignore storage errors
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(products));
     } catch {
       // ignore storage errors
@@ -846,6 +805,7 @@ export default function App() {
       (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         setProducts(list);
+        setIsSyncing(false);
 
         setShuffledProducts((prev) => {
           if (!hasShuffledInitially.current || prev.length === 0) {
@@ -862,7 +822,8 @@ export default function App() {
         });
       },
       () => {
-        showBanner("Unable to sync products right now.");
+        setIsSyncing(false);
+        showBanner("Showing cached pieces — sync will retry shortly.");
       }
     );
     return () => unsub();
@@ -901,6 +862,7 @@ export default function App() {
       return;
     }
     setLoginError("");
+    setShowPassword(false);
     setView("login");
   }
 
@@ -917,6 +879,7 @@ export default function App() {
     setLoginError("");
     setIsUnlocked(true);
     setLoginPassword("");
+    setShowPassword(false);
     setView("atelier");
     showBanner("Welcome to the Atelier");
   }
@@ -931,6 +894,43 @@ export default function App() {
       return next;
     });
   }
+
+  function addToCart(item) {
+    if (!item?.id) return;
+    setCart((prev) => {
+      const existing = prev.find((entry) => entry.id === item.id);
+      if (existing) {
+        return prev.map((entry) =>
+          entry.id === item.id ? { ...entry, qty: entry.qty + 1 } : entry
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: item.id,
+          title: item.title || "Curated Piece",
+          imageUrl: item.imageUrl || "",
+          productUrl: normalizeUrl(item.productUrl),
+          qty: 1,
+        },
+      ];
+    });
+    showBanner("Added to cart");
+  }
+
+  function updateCartQty(id, delta) {
+    setCart((prev) =>
+      prev
+        .map((entry) => (entry.id === id ? { ...entry, qty: entry.qty + delta } : entry))
+        .filter((entry) => entry.qty > 0)
+    );
+  }
+
+  function removeFromCart(id) {
+    setCart((prev) => prev.filter((entry) => entry.id !== id));
+  }
+
+  const totalCartItems = cart.reduce((sum, entry) => sum + (entry.qty || 1), 0);
 
   async function handleCopyItemLink(item) {
     const href = normalizeUrl(item.productUrl);
@@ -1144,41 +1144,36 @@ export default function App() {
         </div>
       )}
 
-      {selectedPiece && (
-        <div style={css.modalBackdrop} onClick={() => setSelectedPiece(null)}>
+      {cartOpen && (
+        <div style={css.modalBackdrop} onClick={() => setCartOpen(false)}>
           <div style={css.modalCard} onClick={(e) => e.stopPropagation()}>
             <div
               style={{
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                marginBottom: "12px",
+                marginBottom: "14px",
               }}
             >
-              <span
-                style={{
-                  fontSize: "10px",
-                  letterSpacing: "0.2em",
-                  color: "#7C1D3E",
-                  textTransform: "uppercase",
-                  fontWeight: 600,
-                  ...css.sans,
-                }}
-              >
-                ✦ LOOKBOOK SPOTLIGHT
-              </span>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 500, color: "#2A0D18" }}>
+                Your Cart ({totalCartItems})
+              </h2>
+              <div style={{ display: "flex", gap: "8px" }}>
+                {cart.length > 0 && (
+                  <button
+                    type="button"
+                    style={css.lightPillBtn}
+                    onClick={() => {
+                      setCart([]);
+                      showBanner("Cart cleared");
+                    }}
+                  >
+                    Clear
+                  </button>
+                )}
                 <button
                   type="button"
-                  aria-label="Save favorite"
-                  onClick={(e) => toggleFavorite(selectedPiece.id, e)}
-                  style={css.heartBtn}
-                >
-                  {favorites.includes(selectedPiece.id) ? "♥" : "♡"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedPiece(null)}
+                  onClick={() => setCartOpen(false)}
                   style={{
                     background: "#F4E4DC",
                     border: "1px solid #D4A359",
@@ -1195,785 +1190,58 @@ export default function App() {
               </div>
             </div>
 
-            {selectedPiece.imageUrl && (
-              <div
-                style={{
-                  borderRadius: "16px",
-                  overflow: "hidden",
-                  backgroundColor: "#F8ECE7",
-                  border: "1px solid #EAD6CE",
-                  marginBottom: "14px",
-                  maxHeight: "420px",
-                }}
-              >
-                <img
-                  src={selectedPiece.imageUrl}
-                  alt={selectedPiece.title}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    maxHeight: "420px",
-                    objectFit: "cover",
-                    display: "block",
-                  }}
-                />
-              </div>
-            )}
-
-            <h2 style={{ margin: "0 0 8px", fontSize: "20px", fontWeight: 500, color: "#2A0D18" }}>
-              {selectedPiece.title}
-            </h2>
-
-            {selectedPiece.details && (
-              <p style={{ ...css.productDetails, marginBottom: "16px" }}>{selectedPiece.details}</p>
-            )}
-
-            {normalizeUrl(selectedPiece.productUrl) && (
-              <a
-                href={normalizeUrl(selectedPiece.productUrl)}
-                target="_blank"
-                rel="noreferrer"
-                style={{ ...css.buyBtn, width: "100%", padding: "12px 18px" }}
-              >
-                <span>SHOP THIS PIECE</span>
-                <span>✦</span>
-              </a>
-            )}
-          </div>
-        </div>
-      )}
-
-      {view === "boutique" && (
-        <>
-          <header style={css.header}>
-            <div style={css.headerInner}>
-              <div style={css.brandRow}>
-                <div style={css.brandLeft}>
-                  <HexEmblem size={40} />
-                  <div>
-                    <h1 style={css.brandTitle}>CRYSTALLINE AURA</h1>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  style={css.stealthAtelierBtn}
-                  onClick={handleAtelierTrigger}
-                >
-                  atelier
-                </button>
-              </div>
-
-              <div style={css.searchBarBox}>
-                <span style={{ color: "#8E2245", fontSize: "15px" }}>⌕</span>
-                <input
-                  type="text"
-                  placeholder="Search anything—dresses, jewellery, bags, keywords..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  style={css.searchInput}
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
+            {cart.length === 0 ? (
+              <p style={{ color: "#5C3A47", fontSize: "14px", ...css.sans }}>
+                Your cart is empty. Tap &ldquo;+ Cart&rdquo; on any accessory to save it here.
+              </p>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                {cart.map((entry) => (
+                  <div
+                    key={entry.id}
                     style={{
-                      background: "none",
-                      border: "none",
-                      color: "#7C1D3E",
-                      cursor: "pointer",
-                      fontSize: "12px",
-                      fontWeight: 600,
-                      ...css.sans,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                      padding: "10px",
+                      borderRadius: "14px",
+                      border: "1px solid #EAD6CE",
+                      backgroundColor: "#FFFFFF",
                     }}
                   >
-                    Clear
-                  </button>
-                )}
-                <span style={css.countText}>
-                  {`${boutiqueProducts.length} ${boutiqueProducts.length === 1 ? "find" : "finds"}`}
-                </span>
-              </div>
-            </div>
-          </header>
-
-          <div style={css.ribbon}>
-            <span>You are already radiant—fashion is just the joy of playing with it.</span>
-          </div>
-
-          <main style={css.main}>
-            {products.length > 0 && (
-              <div style={css.toolbarRow}>
-                <button
-                  type="button"
-                  onClick={() => setOnlySaved((prev) => !prev)}
-                  style={{
-                    ...css.peekBtn,
-                    ...(onlySaved
-                      ? {
-                          backgroundColor: "#6E1835",
-                          color: "#FFF9F5",
-                          borderColor: "#D4A359",
-                        }
-                      : {}),
-                  }}
-                >
-                  {onlySaved ? `♥ Saved (${favorites.length})` : `♡ Saved (${favorites.length})`}
-                </button>
-              </div>
-            )}
-
-            {boutiqueProducts.length === 0 ? (
-              <div style={{ ...css.card, textAlign: "center", padding: "36px 20px" }}>
-                <p style={{ margin: 0, color: "#5C3A47", fontSize: "15px" }}>
-                  {onlySaved
-                    ? "No saved pieces yet—tap ♡ on any find to keep it here."
-                    : "No matching pieces found."}
-                </p>
-              </div>
-            ) : (
-              <div className="ca-grid" style={css.productGrid}>
-                {boutiqueProducts.map((item) => {
-                  const href = normalizeUrl(item.productUrl);
-                  const isHovered = hoveredId === item.id;
-                  const isFav = favorites.includes(item.id);
-                  return (
-                    <article
-                      key={item.id}
-                      onMouseEnter={() => setHoveredId(item.id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                      style={{
-                        ...css.productCard,
-                        ...(isHovered ? css.productCardHover : {}),
-                      }}
-                    >
-                      <div style={css.photoFrame} onClick={() => setSelectedPiece(item)}>
-                        <button
-                          type="button"
-                          aria-label="Save favorite"
-                          onClick={(e) => toggleFavorite(item.id, e)}
-                          style={css.cardHeartOverlay}
-                        >
-                          {isFav ? "♥" : "♡"}
-                        </button>
-                        {item.imageUrl ? (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.title}
-                            style={{
-                              ...css.productImg,
-                              transform: isHovered ? "scale(1.04)" : "scale(1)",
-                            }}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: "100%",
-                              height: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              color: "#7C1D3E",
-                              fontSize: "12px",
-                              ...css.sans,
-                            }}
-                          >
-                            No image provided
-                          </div>
-                        )}
-                        <span style={css.quickLookPill}>Quick Look</span>
+                    {entry.imageUrl && (
+                      <img
+                        src={entry.imageUrl}
+                        alt={entry.title}
+                        style={{
+                          width: "54px",
+                          height: "54px",
+                          borderRadius: "10px",
+                          objectFit: "cover",
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: "14px",
+                          color: "#2A0D18",
+                          whiteSpace: "nowrap",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                      >
+                        {entry.title}
                       </div>
-
-                      <h2 style={css.productTitle} onClick={() => setSelectedPiece(item)}>
-                        {item.title}
-                      </h2>
-
-                      {item.details && <p style={css.productDetails}>{item.details}</p>}
-
-                      <div style={css.cardActionsRow}>
-                        {href && (
-                          <a href={href} target="_blank" rel="noreferrer" style={css.buyBtn}>
-                            <span>VIEW PIECE</span>
-                            <span>✦</span>
-                          </a>
-                        )}
+                      <div style={{ display: "flex", gap: "8px", marginTop: "6px", flexWrap: "wrap" }}>
                         <button
                           type="button"
                           style={css.peekBtn}
-                          onClick={() => setSelectedPiece(item)}
+                          onClick={() => updateCartQty(entry.id, -1)}
                         >
-                          Details
+                          −
                         </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </main>
-
-          <footer style={css.footer}>
-            <div style={{ display: "flex", justifyContent: "center", marginBottom: "8px" }}>
-              <HexEmblem size={26} />
-            </div>
-            <div
-              style={{
-                fontSize: "12px",
-                letterSpacing: "0.22em",
-                color: "#5A122A",
-                marginBottom: "6px",
-                textTransform: "uppercase",
-                fontWeight: 600,
-              }}
-            >
-              CRYSTALLINE AURA
-            </div>
-            <p
-              style={{
-                margin: "0 auto 12px",
-                maxWidth: "460px",
-                fontSize: "12px",
-                lineHeight: 1.6,
-                color: "#5C3A47",
-                ...css.sans,
-              }}
-            >
-              Curated pieces &amp; affiliate selections. May earn from qualifying purchases.
-            </p>
-            <div
-              style={{
-                fontSize: "10px",
-                letterSpacing: "0.2em",
-                color: "#8E5A6C",
-                textTransform: "uppercase",
-                ...css.sans,
-              }}
-            >
-              © 2026 CRYSTALLINE AURA
-            </div>
-          </footer>
-        </>
-      )}
-
-      {view === "login" && (
-        <>
-          <div
-            style={{
-              backgroundColor: "#FFFFFF",
-              borderBottom: "1px solid #EAD6CE",
-              padding: "14px 16px",
-            }}
-          >
-            <div style={{ maxWidth: "480px", margin: "0 auto" }}>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginError("");
-                  setView("boutique");
-                }}
-                style={{
-                  background: "none",
-                  border: "none",
-                  padding: 0,
-                  color: "#7C1D3E",
-                  fontSize: "11px",
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  cursor: "pointer",
-                  ...css.sans,
-                }}
-              >
-                ← BACK TO BOUTIQUE
-              </button>
-            </div>
-          </div>
-
-          <main style={{ ...css.main, maxWidth: "480px", paddingTop: "36px" }}>
-            <div style={{ textAlign: "center", marginBottom: "22px" }}>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: "14px" }}>
-                <HexEmblem size={46} />
-              </div>
-              <h2 style={{ margin: "0 0 6px", fontSize: "28px", fontWeight: 400 }}>
-                The Atelier
-              </h2>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "10px",
-                  letterSpacing: "0.24em",
-                  color: "#7C1D3E",
-                  textTransform: "uppercase",
-                  ...css.sans,
-                }}
-              >
-                PRIVATE MANAGEMENT ACCESS
-              </p>
-            </div>
-
-            <form onSubmit={handleLoginSubmit} style={css.card}>
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <div style={css.fieldGroup}>
-                  <label style={css.label}>EMAIL</label>
-                  <input
-                    type="text"
-                    autoComplete="username"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    required
-                    style={css.input}
-                  />
-                </div>
-
-                <div style={css.fieldGroup}>
-                  <label style={css.label}>PASSWORD</label>
-                  <input
-                    type="password"
-                    autoComplete="current-password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    required
-                    style={css.input}
-                  />
-                </div>
-
-                {loginError && (
-                  <div
-                    style={{
-                      backgroundColor: "#FDF0F2",
-                      border: "1px solid #D9778A",
-                      color: "#8E1B37",
-                      borderRadius: "10px",
-                      padding: "10px 12px",
-                      fontSize: "13px",
-                      ...css.sans,
-                    }}
-                  >
-                    {loginError}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  style={{ ...css.darkPillBtn, width: "100%", padding: "14px 20px" }}
-                >
-                  ENTER THE ATELIER
-                </button>
-              </div>
-            </form>
-          </main>
-        </>
-      )}
-
-      {view === "atelier" && (
-        <>
-          <header style={css.header}>
-            <div
-              style={{
-                ...css.headerInner,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "12px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
-                <HexEmblem size={34} />
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontSize: "13px",
-                      letterSpacing: "0.2em",
-                      textTransform: "uppercase",
-                      color: "#FFF9F5",
-                    }}
-                  >
-                    ATELIER MANAGER
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <button type="button" style={css.lightPillBtn} onClick={() => setView("boutique")}>
-                  Boutique
-                </button>
-                <button
-                  type="button"
-                  style={css.lightPillBtn}
-                  onClick={() => {
-                    setIsUnlocked(false);
-                    setLoginEmail("");
-                    setLoginPassword("");
-                    setShowForm(false);
-                    setEditingId(null);
-                    setView("boutique");
-                  }}
-                >
-                  Lock
-                </button>
-              </div>
-            </div>
-          </header>
-
-          <main style={css.main}>
-            <div
-              style={{
-                ...css.card,
-                padding: "14px 18px",
-                marginBottom: "18px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <span style={{ ...css.label, fontSize: "11px" }}>TOTAL ITEMS IN COLLECTION</span>
-              <span style={{ fontSize: "22px", color: "#5A122A" }}>{products.length}</span>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "12px",
-                flexWrap: "wrap",
-                marginBottom: "14px",
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: "24px", fontWeight: 400 }}>Collection</h2>
-              <button type="button" style={css.darkPillBtn} onClick={handleOpenAdd}>
-                + ADD PRODUCT
-              </button>
-            </div>
-
-            {showForm && (
-              <form
-                ref={editFormRef}
-                onSubmit={handleSaveProduct}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
-                    e.preventDefault();
-                  }
-                }}
-                style={{
-                  ...css.card,
-                  marginBottom: "18px",
-                  border: "1.5px solid #D4A359",
-                }}
-              >
-                <h3 style={{ margin: "0 0 14px", fontSize: "18px", fontWeight: 500 }}>
-                  {editingId ? "Edit Product" : "Add New Product"}
-                </h3>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
-                  <div style={css.fieldGroup}>
-                    <label style={css.label}>PRODUCT TITLE &amp; BRAND</label>
-                    <input
-                      type="text"
-                      value={form.title}
-                      onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-                      style={css.input}
-                    />
-                  </div>
-
-                  <div style={css.fieldGroup}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "8px",
-                        flexWrap: "wrap",
-                      }}
-                    >
-                      <label style={css.label}>DETAILS / SIZING / TAGS</label>
-                      <button type="button" style={css.peekBtn} onClick={handleAutoTags}>
-                        ✦ Auto-Suggest Tags
-                      </button>
-                    </div>
-                    <textarea
-                      value={form.details}
-                      onChange={(e) => setForm((prev) => ({ ...prev, details: e.target.value }))}
-                      style={css.textarea}
-                    />
-                  </div>
-
-                  <div style={css.uploadZone}>
-                    <label style={css.label}>UPLOAD PHOTO FROM DEVICE</label>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileSelect}
-                      style={{
-                        width: "100%",
-                        maxWidth: "100%",
-                        minWidth: 0,
-                        fontSize: "13px",
-                        boxSizing: "border-box",
-                        ...css.sans,
-                      }}
-                    />
-                    {uploadingPhoto && (
-                      <div style={{ fontSize: "12px", color: "#7C1D3E", ...css.sans }}>
-                        Compressing photo...
-                      </div>
-                    )}
-                    {form.imageUrl && (
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "12px",
-                          flexWrap: "wrap",
-                          marginTop: "4px",
-                        }}
-                      >
-                        <img
-                          src={form.imageUrl}
-                          alt="Preview"
-                          style={{
-                            width: "76px",
-                            height: "76px",
-                            borderRadius: "10px",
-                            objectFit: "cover",
-                            border: "1px solid #E2C8BC",
-                          }}
-                        />
-                        <button
-                          type="button"
-                          style={css.lightPillBtn}
-                          onClick={() => setForm((prev) => ({ ...prev, imageUrl: "" }))}
-                        >
-                          Remove Photo
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={css.fieldGroup}>
-                    <label style={css.label}>IMAGE URL (OPTIONAL)</label>
-                    <input
-                      type="text"
-                      value={form.imageUrl}
-                      onChange={(e) => setForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
-                      style={css.input}
-                    />
-                  </div>
-
-                  <div style={css.fieldGroup}>
-                    <label style={css.label}>PRODUCT / AFFILIATE LINK (OPTIONAL)</label>
-                    <input
-                      type="text"
-                      value={form.productUrl}
-                      onChange={(e) => setForm((prev) => ({ ...prev, productUrl: e.target.value }))}
-                      style={css.input}
-                    />
-                  </div>
-
-                  {formError && (
-                    <div
-                      style={{
-                        backgroundColor: "#FDF0F2",
-                        border: "1px solid #D9778A",
-                        color: "#8E1B37",
-                        borderRadius: "10px",
-                        padding: "10px 12px",
-                        fontSize: "13px",
-                        ...css.sans,
-                      }}
-                    >
-                      {formError}
-                    </div>
-                  )}
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "flex-end",
-                      gap: "10px",
-                      flexWrap: "wrap",
-                      marginTop: "4px",
-                    }}
-                  >
-                    <button
-                      type="button"
-                      style={css.lightPillBtn}
-                      onClick={() => {
-                        const targetId = editingId;
-                        setShowForm(false);
-                        setEditingId(null);
-                        setForm(emptyForm);
-                        setFormError("");
-                        if (targetId) returnToRow(targetId);
-                      }}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      style={css.darkPillBtn}
-                      disabled={saving || uploadingPhoto}
-                    >
-                      {saving ? "Saving..." : editingId ? "Save Changes" : "Save Product"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            )}
-
-            <div style={{ marginBottom: "14px", width: "100%" }}>
-              <input
-                type="text"
-                placeholder="Filter your collection..."
-                value={collectionFilter}
-                onChange={(e) => setCollectionFilter(e.target.value)}
-                style={css.input}
-              />
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              {atelierProducts.map((item) => {
-                const href = normalizeUrl(item.productUrl);
-                const isHighlighted = lastEditedId === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    ref={(el) => {
-                      rowRefs.current[item.id] = el;
-                    }}
-                    style={{
-                      ...css.card,
-                      padding: "14px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "12px",
-                      ...(isHighlighted
-                        ? {
-                            borderColor: "#D4A359",
-                            backgroundColor: "#FDF5F0",
-                          }
-                        : {}),
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          width: "60px",
-                          height: "60px",
-                          borderRadius: "10px",
-                          backgroundColor: "#F8ECE7",
-                          overflow: "hidden",
-                          flexShrink: 0,
-                        }}
-                      >
-                        {item.imageUrl ? (
-                          <img
-                            src={item.imageUrl}
-                            alt={item.title}
-                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                          />
-                        ) : null}
-                      </div>
-
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div
-                          style={{
-                            fontSize: "15px",
-                            color: "#2A0D18",
-                            whiteSpace: "nowrap",
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                          }}
-                        >
-                          {item.title}
-                        </div>
-                        {href && (
-                          <a
-                            href={href}
-                            target="_blank"
-                            rel="noreferrer"
-                            style={{
-                              display: "inline-block",
-                              marginTop: "4px",
-                              fontSize: "12px",
-                              color: "#7C1D3E",
-                              textDecoration: "underline",
-                              maxWidth: "100%",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              whiteSpace: "nowrap",
-                              ...css.sans,
-                            }}
-                          >
-                            {href}
-                          </a>
-                        )}
-                      </div>
-                    </div>
-
-                    <div style={{ display: "flex", gap: "8px", flexShrink: 0, flexWrap: "wrap" }}>
-                      {href && (
-                        <button
-                          type="button"
-                          onClick={() => handleCopyItemLink(item)}
-                          style={{
-                            height: "36px",
-                            padding: "0 12px",
-                            borderRadius: "999px",
-                            border: "1px solid #E2C8BC",
-                            backgroundColor: "#FDF5F0",
-                            color: "#6E1835",
-                            fontSize: "11px",
-                            letterSpacing: "0.1em",
-                            textTransform: "uppercase",
-                            cursor: "pointer",
-                            ...css.sans,
-                          }}
-                        >
-                          Copy Link
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-label="Edit product"
-                        onClick={() => handleOpenEdit(item)}
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: "999px",
-                          border: "1px solid #E2C8BC",
-                          backgroundColor: "#FFFDFB",
-                          color: "#7C1D3E",
-                          cursor: "pointer",
-                        }}
-                      >
-                        ✎
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Delete product"
-                        onClick={() => handleDeleteProduct(item)}
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          borderRadius: "999px",
-                          border: "1px solid #E2C8BC",
-                          backgroundColor: "#FFFDFB",
-                          color: "#5C3A47",
-                          cursor: "pointer",
-                        }}
-                      >
-                        🗑
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </main>
-        </>
-      )}
-    </div>
-  );
-}
+                        <span style={{ fontSize: "13px", alignSelf: "center", ...css.sans }}>
+                          {entry.qty}
+                        </span>
