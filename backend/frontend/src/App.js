@@ -20,180 +20,88 @@ const MAX_IMAGE_CHARS = 750000;
 const ATELIER_EMAIL = "crystalline2928@gmail.com";
 const ATELIER_PASSWORD = "Z@inab2928";
 
-const emptyForm = {
-  title: "",
-  details: "",
-  imageUrl: "",
-  productUrl: "",
-};
+const emptyForm = { title: "", details: "", imageUrl: "", productUrl: "" };
 
 const JEWELLERY_KEYWORDS = [
-  "earring",
-  "jhumka",
-  "hoop",
-  "stud",
-  "necklace",
-  "choker",
-  "pendant",
-  "chain",
-  "ring",
-  "bracelet",
-  "bangle",
-  "kangan",
-  "anklet",
-  "jewel",
-  "jewelry",
-  "jewellery",
-  "mangtikka",
-  "brooch",
+  "earring", "jhumka", "hoop", "stud", "necklace", "choker", "pendant",
+  "chain", "ring", "bracelet", "bangle", "kangan", "anklet", "jewel",
+  "jewelry", "jewellery", "mangtikka", "brooch",
 ];
 
 const BAG_KEYWORDS = [
-  "handbag",
-  "clutch",
-  "tote",
-  "sling",
-  "purse",
-  "potli",
-  "bag",
-  "backpack",
+  "handbag", "clutch", "tote", "sling", "purse", "potli", "bag", "backpack",
 ];
 
-const EXTRA_ACCESSORY_KEYWORDS = [
-  "watch",
-  "sunglass",
-  "sunglasses",
-  "hair clip",
-  "scrunchie",
-  "belt",
-  "scarf",
-  "dupatta",
-  "shawl",
+const ACCESSORY_KEYWORDS = [
+  "watch", "sunglass", "sunglasses", "hair clip", "scrunchie", "belt",
+  "scarf", "dupatta", "shawl",
 ];
 
 const VIBE_TAGS = [
-  {
-    label: "Festive & Ethnic",
-    words: [
-      "jhumka",
-      "choker",
-      "mangtikka",
-      "bangle",
-      "kangan",
-      "potli",
-      "ethnic",
-      "festive",
-      "embroidered",
-      "gold",
-      "pearl",
-      "kundan",
-    ],
-  },
-  {
-    label: "Brunch & Day",
-    words: [
-      "hoop",
-      "stud",
-      "tote",
-      "sling",
-      "pastel",
-      "day",
-      "brunch",
-      "minimal",
-    ],
-  },
-  {
-    label: "Evening & Party",
-    words: [
-      "party",
-      "evening",
-      "date",
-      "cocktail",
-      "clutch",
-      "pendant",
-      "bracelet",
-      "statement",
-      "black",
-      "maroon",
-      "wine",
-      "crystal",
-    ],
-  },
-  {
-    label: "Everyday Chic",
-    words: [
-      "casual",
-      "everyday",
-      "daily",
-      "watch",
-      "stud",
-      "chain",
-      "ring",
-      "classic",
-    ],
-  },
+  { label: "Festive Accent", words: ["jhumka", "choker", "mangtikka", "bangle", "kangan", "potli", "gold", "pearl", "kundan"] },
+  { label: "Day Edit", words: ["hoop", "stud", "tote", "sling", "pastel", "minimal", "brunch"] },
+  { label: "Evening Shine", words: ["party", "evening", "date", "cocktail", "clutch", "pendant", "bracelet", "crystal", "wine"] },
+  { label: "Everyday Chic", words: ["watch", "chain", "ring", "classic", "daily", "everyday"] },
 ];
 
-function normalizeUrl(rawUrl) {
-  const trimmed = (rawUrl || "").trim();
-  if (!trimmed) return "";
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
-}
+const normalizeUrl = (raw) => {
+  const t = (raw || "").trim();
+  if (!t) return "";
+  return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+};
 
-function canonicalLinkKey(rawUrl) {
-  const norm = normalizeUrl(rawUrl).toLowerCase();
+const linkKey = (raw) => {
+  const norm = normalizeUrl(raw).toLowerCase();
   if (!norm) return "";
   try {
     const u = new URL(norm);
-    const cleanPath = u.pathname.replace(/\/+$/, "");
-    return `${u.hostname.replace(/^www\./, "")}${cleanPath}${u.search}`;
+    return `${u.hostname.replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}${u.search}`;
   } catch {
     return norm.replace(/\/+$/, "");
   }
-}
+};
 
-function shuffleArray(list) {
+const shuffleList = (list) => {
   const copy = [...list];
   for (let i = copy.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
-}
+};
 
-function suggestDetailsFromTitle(title) {
-  const lower = (title || "").toLowerCase();
-  if (!lower.trim()) return "";
-
-  const tags = [];
-  if (JEWELLERY_KEYWORDS.some((kw) => lower.includes(kw))) {
-    tags.push("Jewellery", "Statement Accent");
-  } else if (BAG_KEYWORDS.some((kw) => lower.includes(kw))) {
-    tags.push("Bag", "Carryall");
-  } else if (EXTRA_ACCESSORY_KEYWORDS.some((kw) => lower.includes(kw))) {
-    tags.push("Accessory", "Finishing Touch");
-  } else {
-    tags.push("Accessory", "Curated Piece");
-  }
-
+const suggestTags = (title) => {
+  const lower = (title || "").toLowerCase().trim();
+  if (!lower) return "";
+  const tags = JEWELLERY_KEYWORDS.some((k) => lower.includes(k))
+    ? ["Jewellery", "Statement Accent"]
+    : BAG_KEYWORDS.some((k) => lower.includes(k))
+      ? ["Bag", "Carryall"]
+      : ACCESSORY_KEYWORDS.some((k) => lower.includes(k))
+        ? ["Accessory", "Finishing Touch"]
+        : ["Accessory", "Curated Piece"];
   VIBE_TAGS.forEach(({ label, words }) => {
-    if (words.some((w) => lower.includes(w))) {
-      tags.push(label);
-    }
+    if (words.some((w) => lower.includes(w))) tags.push(label);
   });
+  return `Tags: ${Array.from(new Set(tags)).slice(0, 4).join(" · ")}`;
+};
 
-  const uniqueTags = Array.from(new Set(tags)).slice(0, 4);
-  return uniqueTags.length ? `Tags: ${uniqueTags.join(" · ")}` : "Curated Piece";
-}
+const readStorage = (key, fallback) => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || "null");
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
-function compressImageFile(file) {
-  return new Promise((resolve, reject) => {
+const compressImage = (file) =>
+  new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read the selected image."));
+    reader.onerror = () => reject(new Error("Could not read image."));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error("Please select a valid image file."));
+      img.onerror = () => reject(new Error("Invalid image file."));
       img.onload = () => {
         const maxSide = 900;
         let { width, height } = img;
@@ -210,1038 +118,457 @@ function compressImageFile(file) {
         canvas.width = width;
         canvas.height = height;
         canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-
-        let quality = 0.8;
-        let result = canvas.toDataURL("image/jpeg", quality);
-        while (result.length > MAX_IMAGE_CHARS && quality > 0.35) {
-          quality -= 0.1;
-          result = canvas.toDataURL("image/jpeg", quality);
+        let q = 0.8;
+        let dataUrl = canvas.toDataURL("image/jpeg", q);
+        while (dataUrl.length > MAX_IMAGE_CHARS && q > 0.35) {
+          q -= 0.1;
+          dataUrl = canvas.toDataURL("image/jpeg", q);
         }
-        if (result.length > MAX_IMAGE_CHARS) {
-          reject(new Error("Image is still too large. Please pick a smaller photo."));
-          return;
-        }
-        resolve(result);
+        if (dataUrl.length > MAX_IMAGE_CHARS) reject(new Error("Photo is still too large."));
+        else resolve(dataUrl);
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
-}
 
-function HexEmblem({ size = 38 }) {
+function Emblem({ size = 36 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-      <polygon
-        points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5"
-        stroke="#E5B869"
-        strokeWidth="1.6"
-        fill="#7A1C3B"
-      />
-      <polygon
-        points="24,9 36.8,16.5 36.8,31.5 24,39 11.2,31.5 11.2,16.5"
-        stroke="#F6D59B"
-        strokeWidth="1"
-        fill="none"
-      />
-      <circle cx="24" cy="24" r="5" stroke="#F6D59B" strokeWidth="1.3" />
+      <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" stroke="#E5B869" strokeWidth="1.6" fill="#7A1C3B" />
+      <circle cx="24" cy="24" r="6" stroke="#F6D59B" strokeWidth="1.3" />
       <circle cx="24" cy="24" r="2" fill="#F6D59B" />
     </svg>
   );
 }
 
-const css = {
-  page: {
-    minHeight: "100vh",
-    backgroundColor: "#FBF6F3",
-    backgroundImage: "radial-gradient(circle at top right, #F4E3DC 0%, #FBF6F3 45%)",
-    color: "#2A0D18",
-    fontFamily: "Georgia, 'Times New Roman', serif",
-    display: "flex",
-    flexDirection: "column",
-    width: "100%",
-    maxWidth: "100vw",
-    overflowX: "hidden",
-    boxSizing: "border-box",
-  },
+const s = {
+  page: { minHeight: "100vh", background: "#FBF6F3", color: "#2A0D18", display: "flex", flexDirection: "column", fontFamily: "Georgia, serif" },
   sans: { fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" },
-  header: {
-    background: "radial-gradient(circle at 20% 20%, #8C2347 0%, #5A122A 55%, #3B0A1B 100%)",
-    borderBottom: "2px solid #D4A359",
-    padding: "20px 14px 22px",
-    width: "100%",
-    boxSizing: "border-box",
-    color: "#FFF9F5",
-    boxShadow: "0 10px 30px rgba(59, 10, 27, 0.18)",
-  },
-  headerInner: { maxWidth: "1280px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
-  brandRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "12px",
-    marginBottom: "16px",
-  },
-  brandLeft: { display: "flex", alignItems: "center", gap: "12px", minWidth: 0 },
-  brandTitle: {
-    margin: 0,
-    fontSize: "19px",
-    letterSpacing: "0.24em",
-    fontWeight: 500,
-    color: "#FFF9F5",
-    textTransform: "uppercase",
-    textShadow: "0 2px 10px rgba(0,0,0,0.25)",
-  },
-  stealthAtelierBtn: {
-    background: "none",
-    border: "none",
-    padding: "4px 6px",
-    fontSize: "10px",
-    letterSpacing: "0.14em",
-    textTransform: "uppercase",
-    color: "#FFF9F5",
-    opacity: 0.4,
-    cursor: "pointer",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    flexShrink: 0,
-  },
-  cartHeaderBtn: {
-    backgroundColor: "#FFFDFB",
-    color: "#5A122A",
-    border: "1px solid #E5B869",
-    borderRadius: "999px",
-    padding: "6px 12px",
-    fontSize: "11px",
-    fontWeight: 600,
-    letterSpacing: "0.1em",
-    textTransform: "uppercase",
-    cursor: "pointer",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    flexShrink: 0,
-  },
-  searchBarBox: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "10px",
-    backgroundColor: "#FFFDFB",
-    border: "1.5px solid #E5B869",
-    borderRadius: "999px",
-    padding: "10px 16px",
-    width: "100%",
-    boxSizing: "border-box",
-    boxShadow: "0 8px 24px rgba(34, 6, 16, 0.22)",
-  },
-  searchInput: {
-    flex: 1,
-    minWidth: 0,
-    width: "100%",
-    border: "none",
-    outline: "none",
-    backgroundColor: "transparent",
-    color: "#2A0D18",
-    fontSize: "14px",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    boxSizing: "border-box",
-  },
-  countText: {
-    fontSize: "12px",
-    color: "#7C1D3E",
-    fontWeight: 600,
-    whiteSpace: "nowrap",
-    flexShrink: 0,
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
-  ribbon: {
-    backgroundColor: "#F4E4DC",
-    borderBottom: "1px solid #E5C8B8",
-    padding: "11px 14px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "12px",
-    flexWrap: "wrap",
-    textAlign: "center",
-    fontSize: "12.5px",
-    letterSpacing: "0.05em",
-    color: "#5A122A",
-    fontStyle: "italic",
-    fontFamily: "Georgia, 'Times New Roman', serif",
-  },
-  main: {
-    flex: 1,
-    maxWidth: "1280px",
-    width: "100%",
-    margin: "0 auto",
-    padding: "20px 12px 44px",
-    boxSizing: "border-box",
-  },
-  toolbarRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "10px",
-    flexWrap: "wrap",
-    marginBottom: "16px",
-  },
-  heartBtn: {
-    width: "28px",
-    height: "28px",
-    borderRadius: "999px",
-    border: "1px solid #DFC2A8",
-    backgroundColor: "#FFFDFB",
-    color: "#8E2245",
-    fontSize: "13px",
-    lineHeight: 1,
-    cursor: "pointer",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  productGrid: {
-    display: "grid",
-    gridTemplateColumns: "var(--ca-cols, repeat(2, minmax(0, 1fr)))",
-    gap: "var(--ca-gap, 12px)",
-    width: "100%",
-    boxSizing: "border-box",
-  },
-  productCard: {
-    backgroundColor: "#FFFFFF",
-    border: "1px solid #EAD6CE",
-    borderRadius: "16px",
-    padding: "var(--ca-card-pad, 8px)",
-    minWidth: 0,
-    width: "100%",
-    boxSizing: "border-box",
-    boxShadow: "0 8px 22px rgba(90, 18, 42, 0.07)",
-    transition: "transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
-    display: "flex",
-    flexDirection: "column",
-  },
-  productCardHover: {
-    transform: "translateY(-5px)",
-    boxShadow: "0 16px 32px rgba(90, 18, 42, 0.15)",
-    borderColor: "#D4A359",
-  },
-  photoFrame: {
-    position: "relative",
-    backgroundColor: "#F8ECE7",
-    borderRadius: "12px",
-    overflow: "hidden",
-    aspectRatio: "4 / 4.5",
-    width: "100%",
-    marginBottom: "9px",
-    boxSizing: "border-box",
-    border: "1px solid #F1DDD4",
-    cursor: "pointer",
-  },
-  productImg: {
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    display: "block",
-    transition: "transform 0.4s ease",
-  },
-  cardHeartOverlay: {
-    position: "absolute",
-    top: "7px",
-    right: "7px",
-    width: "28px",
-    height: "28px",
-    borderRadius: "999px",
-    border: "1px solid #D4A359",
-    backgroundColor: "rgba(255, 253, 251, 0.92)",
-    color: "#8E2245",
-    fontSize: "13px",
-    cursor: "pointer",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  quickLookPill: {
-    position: "absolute",
-    bottom: "7px",
-    right: "7px",
-    backgroundColor: "rgba(255, 253, 251, 0.92)",
-    color: "#5A122A",
-    border: "1px solid #D4A359",
-    borderRadius: "999px",
-    padding: "4px 8px",
-    fontSize: "8.5px",
-    letterSpacing: "0.1em",
-    textTransform: "uppercase",
-    fontWeight: 600,
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
-  productTitle: {
-    margin: "0 0 6px",
-    fontSize: "var(--ca-title-size, 13.5px)",
-    lineHeight: 1.32,
-    fontWeight: 500,
-    color: "#2A0D18",
-    wordBreak: "break-word",
-    cursor: "pointer",
-  },
-  productDetails: {
-    margin: "0 0 10px",
-    fontSize: "12px",
-    lineHeight: 1.45,
-    color: "#5C3A47",
-    whiteSpace: "pre-line",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    flex: 1,
-  },
-  cardActionsRow: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    marginTop: "auto",
-    flexWrap: "wrap",
-  },
-  buyBtn: {
-    flex: "0 0 auto",
-    height: "36px",
-    minHeight: "36px",
-    maxHeight: "36px",
-    width: "100%",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "5px",
-    background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)",
-    color: "#FFF9F5",
-    border: "1px solid #C8964E",
-    borderRadius: "999px",
-    padding: "0 12px",
-    fontSize: "9.5px",
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    textDecoration: "none",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    boxSizing: "border-box",
-    whiteSpace: "nowrap",
-  },
-  peekBtn: {
-    backgroundColor: "#FDF5F0",
-    color: "#6E1835",
-    border: "1px solid #DFC2A8",
-    borderRadius: "999px",
-    padding: "8px 10px",
-    fontSize: "9.5px",
-    letterSpacing: "0.1em",
-    textTransform: "uppercase",
-    cursor: "pointer",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    whiteSpace: "nowrap",
-  },
-  modalBackdrop: {
-    position: "fixed",
-    inset: 0,
-    backgroundColor: "rgba(28, 6, 14, 0.68)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "16px",
-    zIndex: 60,
-  },
-  modalCard: {
-    backgroundColor: "#FFFDFB",
-    border: "2px solid #D4A359",
-    borderRadius: "24px",
-    maxWidth: "520px",
-    width: "100%",
-    maxHeight: "90vh",
-    overflowY: "auto",
-    padding: "18px",
-    boxShadow: "0 20px 50px rgba(0,0,0,0.35)",
-    boxSizing: "border-box",
-  },
-  card: {
-    backgroundColor: "#FFFFFF",
-    border: "1px solid #EAD6CE",
-    borderRadius: "18px",
-    padding: "18px",
-    width: "100%",
-    maxWidth: "100%",
-    boxSizing: "border-box",
-    overflow: "hidden",
-    boxShadow: "0 6px 18px rgba(90, 18, 42, 0.05)",
-  },
-  fieldGroup: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "6px",
-    width: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-  },
-  label: {
-    fontSize: "11px",
-    letterSpacing: "0.16em",
-    textTransform: "uppercase",
-    color: "#7C1D3E",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-  },
-  input: {
-    display: "block",
-    width: "100%",
-    maxWidth: "100%",
-    minWidth: 0,
-    padding: "12px 14px",
-    borderRadius: "12px",
-    border: "1px solid #E2C8BC",
-    backgroundColor: "#FFFDFB",
-    color: "#2A0D18",
-    fontSize: "14px",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    outline: "none",
-    boxSizing: "border-box",
-  },
-  textarea: {
-    display: "block",
-    width: "100%",
-    maxWidth: "100%",
-    minWidth: 0,
-    minHeight: "86px",
-    padding: "12px 14px",
-    borderRadius: "12px",
-    border: "1px solid #E2C8BC",
-    backgroundColor: "#FFFDFB",
-    color: "#2A0D18",
-    fontSize: "14px",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    resize: "vertical",
-    outline: "none",
-    boxSizing: "border-box",
-  },
-  uploadZone: {
-    border: "1px dashed #C8964E",
-    backgroundColor: "#FDF7F3",
-    borderRadius: "12px",
-    padding: "12px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "8px",
-    width: "100%",
-    minWidth: 0,
-    boxSizing: "border-box",
-  },
-  darkPillBtn: {
-    background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)",
-    color: "#FFF9F5",
-    border: "none",
-    borderRadius: "999px",
-    padding: "11px 20px",
-    fontSize: "11px",
-    letterSpacing: "0.16em",
-    textTransform: "uppercase",
-    cursor: "pointer",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    boxSizing: "border-box",
-  },
-  lightPillBtn: {
-    backgroundColor: "#FFFDFB",
-    color: "#6E1835",
-    border: "1px solid #E2C8BC",
-    borderRadius: "999px",
-    padding: "10px 16px",
-    fontSize: "11px",
-    letterSpacing: "0.15em",
-    textTransform: "uppercase",
-    cursor: "pointer",
-    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    boxSizing: "border-box",
-  },
-  footer: {
-    backgroundColor: "#F6E7E0",
-    borderTop: "2px solid #D4A359",
-    padding: "24px 16px",
-    textAlign: "center",
-    width: "100%",
-    boxSizing: "border-box",
-  },
+  header: { background: "radial-gradient(circle at 20% 20%, #8C2347 0%, #5A122A 60%, #3B0A1B 100%)", borderBottom: "2px solid #D4A359", padding: "18px 14px", color: "#FFF9F5" },
+  inner: { maxWidth: "1260px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
+  title: { margin: 0, fontSize: "19px", letterSpacing: "0.22em", fontWeight: 500, textTransform: "uppercase" },
+  searchBox: { display: "flex", alignItems: "center", gap: "10px", background: "#FFFDFB", border: "1.5px solid #E5B869", borderRadius: "999px", padding: "10px 16px", marginTop: "14px" },
+  searchInput: { flex: 1, minWidth: 0, border: "none", outline: "none", background: "transparent", color: "#2A0D18", fontSize: "14px" },
+  main: { flex: 1, maxWidth: "1260px", margin: "0 auto", width: "100%", padding: "20px 12px 44px", boxSizing: "border-box" },
+  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: "14px" },
+  card: { background: "#FFFFFF", border: "1px solid #EAD6CE", borderRadius: "16px", padding: "10px", display: "flex", flexDirection: "column", boxShadow: "0 6px 18px rgba(90,18,42,0.06)" },
+  frame: { position: "relative", aspectRatio: "4 / 4.5", borderRadius: "12px", overflow: "hidden", background: "#F8ECE7", marginBottom: "8px", cursor: "pointer" },
+  img: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
+  pillBtn: { background: "#FDF5F0", color: "#6E1835", border: "1px solid #DFC2A8", borderRadius: "999px", padding: "7px 11px", fontSize: "10px", letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer" },
+  buyBtn: { width: "100%", height: "35px", display: "inline-flex", alignItems: "center", justifyContent: "center", background: "linear-gradient(135deg, #6E1835 0%, #96244A 100%)", color: "#FFF9F5", border: "1px solid #C8964E", borderRadius: "999px", fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", textDecoration: "none", boxSizing: "border-box" },
+  input: { width: "100%", padding: "11px 13px", borderRadius: "12px", border: "1px solid #E2C8BC", background: "#FFFDFB", color: "#2A0D18", fontSize: "14px", boxSizing: "border-box" },
+  backdrop: { position: "fixed", inset: 0, background: "rgba(28,6,14,0.68)", display: "flex", alignItems: "center", justifyContent: "center", padding: "16px", zIndex: 60 },
+  modal: { background: "#FFFDFB", border: "2px solid #D4A359", borderRadius: "22px", maxWidth: "500px", width: "100%", maxHeight: "88vh", overflowY: "auto", padding: "18px", boxSizing: "border-box" },
+  footer: { background: "#F6E7E0", borderTop: "2px solid #D4A359", padding: "22px 16px", textAlign: "center" },
 };
 
 export default function App() {
-  const [products, setProducts] = useState(() => {
-    try {
-      const raw = localStorage.getItem(CACHE_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-  const [shuffledProducts, setShuffledProducts] = useState(() => {
-    try {
-      const raw = localStorage.getItem(CACHE_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? shuffleArray(parsed) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [isSyncing, setIsSyncing] = useState(() => products.length === 0);
+  const cached = readStorage(CACHE_STORAGE_KEY, []);
+  const [products, setProducts] = useState(cached);
+  const [shuffled, setShuffled] = useState(() => shuffleList(cached));
+  const [syncing, setSyncing] = useState(cached.length === 0);
+  const [favorites, setFavorites] = useState(() => readStorage(FAVORITES_STORAGE_KEY, []));
+  const [cart, setCart] = useState(() => readStorage(CART_STORAGE_KEY, []));
 
   const [view, setView] = useState("boutique");
   const [search, setSearch] = useState("");
   const [onlySaved, setOnlySaved] = useState(false);
-  const [hoveredId, setHoveredId] = useState(null);
-  const [selectedPiece, setSelectedPiece] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
-
-  const [favorites, setFavorites] = useState(() => {
-    try {
-      const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [cart, setCart] = useState(() => {
-    try {
-      const raw = localStorage.getItem(CART_STORAGE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [loginEmail, setLoginEmail] = useState("");
-  const [loginPassword, setLoginPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginError, setLoginError] = useState("");
-  const [isUnlocked, setIsUnlocked] = useState(false);
-
-  const [collectionFilter, setCollectionFilter] = useState("");
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [lastEditedId, setLastEditedId] = useState(null);
-  const [form, setForm] = useState(emptyForm);
-  const [formError, setFormError] = useState("");
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState("");
 
-  const editFormRef = useRef(null);
-  const rowRefs = useRef({});
-  const hasShuffledInitially = useRef(shuffledProducts.length > 0);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [loginErr, setLoginErr] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
+
+  const [filter, setFilter] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyForm);
+  const [formErr, setFormErr] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const formRef = useRef(null);
+  const seededShuffle = useRef(cached.length > 0);
+
+  const notify = (msg) => {
+    setBanner(msg);
+    setTimeout(() => setBanner((prev) => (prev === msg ? "" : prev)), 3200);
+  };
 
   useEffect(() => {
-    const titleText = "CRYSTALLINEAURA — Jewellery, Watches & Bags";
-    const descText =
-      "Discover CRYSTALLINEAURA: curated jewellery, watches, bags, and accessories.";
-    document.title = titleText;
-
-    const ensureMeta = (attrName, attrValue, content) => {
-      let tag = document.querySelector(`meta[${attrName}="${attrValue}"]`);
-      if (!tag) {
-        tag = document.createElement("meta");
-        tag.setAttribute(attrName, attrValue);
-        document.head.appendChild(tag);
-      }
-      tag.setAttribute("content", content);
-    };
-
-    ensureMeta("name", "description", descText);
-    ensureMeta(
-      "name",
-      "keywords",
-      "crystallineaura, jewellery, watches, bags, accessories"
-    );
-    ensureMeta("property", "og:title", titleText);
-    ensureMeta("property", "og:description", descText);
-    ensureMeta("property", "og:type", "website");
-
-    let scriptTag = document.getElementById("ca-jsonld");
-    if (!scriptTag) {
-      scriptTag = document.createElement("script");
-      scriptTag.id = "ca-jsonld";
-      scriptTag.type = "application/ld+json";
-      document.head.appendChild(scriptTag);
-    }
-    scriptTag.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: "CRYSTALLINEAURA",
-      alternateName: ["crystallineaura", "CrystallineAura"],
-      description: descText,
-      url: window.location.origin,
-    });
+    document.title = "CRYSTALLINEAURA — Jewellery, Watches & Bags";
+    const meta = document.querySelector('meta[name="description"]') || document.createElement("meta");
+    meta.name = "description";
+    meta.content = "Discover CRYSTALLINEAURA: curated jewellery, watches, bags, and accessories.";
+    if (!meta.parentNode) document.head.appendChild(meta);
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
-    } catch {
-      // ignore storage errors
-    }
+    try { localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites)); } catch {}
   }, [favorites]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch {
-      // ignore storage errors
-    }
+    try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch {}
   }, [cart]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(products));
-    } catch {
-      // ignore storage errors
-    }
+    try { localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(products)); } catch {}
   }, [products]);
 
   useEffect(() => {
     const q = query(collection(db, PRODUCTS_COLLECTION), orderBy("createdAt", "desc"));
-    const unsub = onSnapshot(
+    return onSnapshot(
       q,
       (snap) => {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         setProducts(list);
-        setIsSyncing(false);
-
-        setShuffledProducts((prev) => {
-          if (!hasShuffledInitially.current || prev.length === 0) {
-            hasShuffledInitially.current = true;
-            return shuffleArray(list);
+        setSyncing(false);
+        setShuffled((prev) => {
+          if (!seededShuffle.current || prev.length === 0) {
+            seededShuffle.current = true;
+            return shuffleList(list);
           }
-          const byId = new Map(list.map((item) => [item.id, item]));
-          const existingIds = new Set(prev.map((item) => item.id));
-          const updatedExisting = prev
-            .filter((item) => byId.has(item.id))
-            .map((item) => byId.get(item.id));
-          const brandNew = list.filter((item) => !existingIds.has(item.id));
-          return [...shuffleArray(brandNew), ...updatedExisting];
+          const map = new Map(list.map((item) => [item.id, item]));
+          const seen = new Set(prev.map((item) => item.id));
+          const kept = prev.filter((item) => map.has(item.id)).map((item) => map.get(item.id));
+          return [...shuffleList(list.filter((item) => !seen.has(item.id))), ...kept];
         });
       },
       () => {
-        setIsSyncing(false);
-        showBanner("Showing cached pieces — sync will retry shortly.");
+        setSyncing(false);
+        notify("Showing cached collection.");
       }
     );
-    return () => unsub();
   }, []);
 
-  function scrollToElement(el, offset = 24) {
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-  }
-
-  function returnToRow(itemId) {
-    if (!itemId) return;
-    setLastEditedId(itemId);
-    setTimeout(() => {
-      const targetRow = rowRefs.current[itemId];
-      if (targetRow) {
-        scrollToElement(targetRow, 90);
-      }
-    }, 80);
-    setTimeout(() => {
-      setLastEditedId((prev) => (prev === itemId ? null : prev));
-    }, 2000);
-  }
-
-  function showBanner(text) {
-    setBanner(text);
-    setTimeout(() => {
-      setBanner((prev) => (prev === text ? "" : prev));
-    }, 3400);
-  }
-
-  function handleAtelierTrigger() {
-    if (isUnlocked) {
-      setView("atelier");
-      return;
-    }
-    setLoginError("");
-    setShowPassword(false);
-    setView("login");
-  }
-
-  function handleLoginSubmit(e) {
-    e.preventDefault();
-    const cleanEmail = loginEmail.trim().toLowerCase();
-    const cleanPassword = loginPassword;
-
-    if (cleanEmail !== ATELIER_EMAIL.toLowerCase() || cleanPassword !== ATELIER_PASSWORD) {
-      setLoginError("Invalid email or password.");
-      return;
-    }
-
-    setLoginError("");
-    setIsUnlocked(true);
-    setLoginPassword("");
-    setShowPassword(false);
-    setView("atelier");
-    showBanner("Welcome to the Atelier");
-  }
-
-  function toggleFavorite(id, e) {
+  const toggleFav = (id, e) => {
     if (e) e.stopPropagation();
-    if (!id) return;
     setFavorites((prev) => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter((item) => item !== id) : [...prev, id];
-      showBanner(exists ? "Removed from saved" : "Saved to your favorites");
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      notify(prev.includes(id) ? "Removed from saved" : "Saved to favorites");
       return next;
     });
-  }
+  };
 
-  function addToCart(item) {
-    if (!item?.id) return;
+  const addCart = (item) => {
     setCart((prev) => {
-      const existing = prev.find((entry) => entry.id === item.id);
-      if (existing) {
-        return prev.map((entry) =>
-          entry.id === item.id ? { ...entry, qty: entry.qty + 1 } : entry
-        );
-      }
-      return [
-        ...prev,
-        {
-          id: item.id,
-          title: item.title || "Curated Piece",
-          imageUrl: item.imageUrl || "",
-          productUrl: normalizeUrl(item.productUrl),
-          qty: 1,
-        },
-      ];
+      const hit = prev.find((x) => x.id === item.id);
+      if (hit) return prev.map((x) => (x.id === item.id ? { ...x, qty: x.qty + 1 } : x));
+      return [...prev, { id: item.id, title: item.title, imageUrl: item.imageUrl, productUrl: normalizeUrl(item.productUrl), qty: 1 }];
     });
-    showBanner("Added to cart");
-  }
+    notify("Added to cart");
+  };
 
-  function updateCartQty(id, delta) {
-    setCart((prev) =>
-      prev
-        .map((entry) => (entry.id === id ? { ...entry, qty: entry.qty + delta } : entry))
-        .filter((entry) => entry.qty > 0)
-    );
-  }
+  const changeQty = (id, delta) =>
+    setCart((prev) => prev.map((x) => (x.id === id ? { ...x, qty: x.qty + delta } : x)).filter((x) => x.qty > 0));
 
-  function removeFromCart(id) {
-    setCart((prev) => prev.filter((entry) => entry.id !== id));
-  }
+  const cartCount = cart.reduce((sum, x) => sum + (x.qty || 1), 0);
 
-  const totalCartItems = cart.reduce((sum, entry) => sum + (entry.qty || 1), 0);
-
-  async function handleCopyItemLink(item) {
-    const href = normalizeUrl(item.productUrl);
-    if (!href) return;
-    try {
-      await navigator.clipboard.writeText(href);
-      showBanner("Affiliate link copied");
-    } catch {
-      showBanner("Could not copy link");
-    }
-  }
-
-  function handleAutoTags() {
-    const suggested = suggestDetailsFromTitle(form.title);
-    if (!suggested) {
-      showBanner("Type a product title first");
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (email.trim().toLowerCase() !== ATELIER_EMAIL.toLowerCase() || password !== ATELIER_PASSWORD) {
+      setLoginErr("Invalid email or password.");
       return;
     }
-    setForm((prev) => ({
-      ...prev,
-      details: prev.details.trim() ? `${prev.details.trim()}\n${suggested}` : suggested,
-    }));
-    showBanner("Smart tags added");
-  }
+    setLoginErr("");
+    setUnlocked(true);
+    setPassword("");
+    setShowPass(false);
+    setView("atelier");
+    notify("Welcome to the Atelier");
+  };
 
-  function handleOpenAdd() {
-    setEditingId(null);
-    setForm(emptyForm);
-    setFormError("");
+  const openForm = (item = null) => {
+    setEditingId(item ? item.id : null);
+    setForm(item ? { title: item.title || "", details: item.details || "", imageUrl: item.imageUrl || "", productUrl: item.productUrl || "" } : emptyForm);
+    setFormErr("");
     setShowForm(true);
-    setTimeout(() => {
-      scrollToElement(editFormRef.current, 24);
-    }, 50);
-  }
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+  };
 
-  function handleOpenEdit(item) {
-    setEditingId(item.id);
-    setForm({
-      title: item.title || "",
-      details: item.details || "",
-      imageUrl: item.imageUrl || "",
-      productUrl: item.productUrl || "",
-    });
-    setFormError("");
-    setShowForm(true);
-    setTimeout(() => {
-      scrollToElement(editFormRef.current, 24);
-    }, 50);
-  }
-
-  async function handleFileSelect(e) {
+  const handleFile = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
-    setUploadingPhoto(true);
+    setUploading(true);
     try {
-      const compressed = await compressImageFile(file);
+      const compressed = await compressImage(file);
       setForm((prev) => ({ ...prev, imageUrl: compressed }));
-      showBanner("Photo attached from device");
+      notify("Photo attached");
     } catch (err) {
-      showBanner(err.message || "Could not process image.");
+      notify(err.message || "Photo upload failed.");
     } finally {
-      setUploadingPhoto(false);
+      setUploading(false);
       e.target.value = "";
     }
-  }
+  };
 
-  async function handleSaveProduct(e) {
+  const handleSave = async (e) => {
     e.preventDefault();
-    if (saving || uploadingPhoto) return;
+    if (saving || uploading) return;
+    setFormErr("");
+    if (!form.title.trim()) return setFormErr("Please enter a product title.");
 
-    setFormError("");
-
-    if (!form.title.trim()) {
-      setFormError("Please enter a product title.");
-      return;
-    }
-
-    const normalizedUrl = normalizeUrl(form.productUrl);
-    const linkKey = canonicalLinkKey(normalizedUrl);
-
-    if (linkKey) {
-      const duplicate = products.find(
-        (p) => p.id !== editingId && canonicalLinkKey(p.productUrl) === linkKey
-      );
-      if (duplicate) {
-        const msg = `This link was already uploaded before (${duplicate.title}).`;
-        setFormError(msg);
-        showBanner(msg);
-        return;
-      }
+    const cleanUrl = normalizeUrl(form.productUrl);
+    const key = linkKey(cleanUrl);
+    if (key) {
+      const dup = products.find((p) => p.id !== editingId && linkKey(p.productUrl) === key);
+      if (dup) return setFormErr(`Link already used for "${dup.title}".`);
     }
 
     setSaving(true);
     try {
-      const payload = {
-        title: form.title.trim(),
-        details: form.details.trim(),
-        imageUrl: form.imageUrl.trim(),
-        productUrl: normalizedUrl,
-      };
-
+      const payload = { title: form.title.trim(), details: form.details.trim(), imageUrl: form.imageUrl.trim(), productUrl: cleanUrl };
       if (editingId) {
-        const targetId = editingId;
-        await updateDoc(doc(db, PRODUCTS_COLLECTION, targetId), payload);
-        showBanner("Product updated");
-        setForm(emptyForm);
-        setEditingId(null);
-        setShowForm(false);
-        returnToRow(targetId);
+        await updateDoc(doc(db, PRODUCTS_COLLECTION, editingId), payload);
+        notify("Product updated");
       } else {
-        await addDoc(collection(db, PRODUCTS_COLLECTION), {
-          ...payload,
-          createdAt: Date.now(),
-        });
-        showBanner("Product published to collection");
-        setForm(emptyForm);
-        setEditingId(null);
-        setShowForm(false);
+        await addDoc(collection(db, PRODUCTS_COLLECTION), { ...payload, createdAt: Date.now() });
+        notify("Product published");
       }
+      setShowForm(false);
+      setEditingId(null);
+      setForm(emptyForm);
     } catch {
-      setFormError("Could not save product.");
+      setFormErr("Could not save product.");
     } finally {
       setSaving(false);
     }
-  }
+  };
 
-  async function handleDeleteProduct(item) {
-    const confirmed = window.confirm(
-      `Do you really want to delete "${item.title || "this product"}"?`
-    );
-    if (!confirmed) return;
-
+  const handleDelete = async (item) => {
+    if (!window.confirm(`Delete "${item.title || "this piece"}"?`)) return;
     try {
       await deleteDoc(doc(db, PRODUCTS_COLLECTION, item.id));
-      showBanner("Product deleted");
+      notify("Product deleted");
     } catch {
-      showBanner("Could not delete product.");
+      notify("Delete failed.");
     }
-  }
+  };
 
-  const boutiqueProducts = shuffledProducts.filter((item) => {
+  const term = search.trim().toLowerCase();
+  const visibleItems = shuffled.filter((item) => {
     if (onlySaved && !favorites.includes(item.id)) return false;
-    const term = search.trim().toLowerCase();
     if (!term) return true;
-    return (
-      (item.title || "").toLowerCase().includes(term) ||
-      (item.details || "").toLowerCase().includes(term) ||
-      (item.productUrl || "").toLowerCase().includes(term)
-    );
+    return [item.title, item.details, item.productUrl].some((v) => (v || "").toLowerCase().includes(term));
   });
 
-  const atelierProducts = products.filter((item) => {
-    const term = collectionFilter.trim().toLowerCase();
-    if (!term) return true;
-    return (
-      (item.title || "").toLowerCase().includes(term) ||
-      (item.details || "").toLowerCase().includes(term) ||
-      (item.productUrl || "").toLowerCase().includes(term)
-    );
-  });
+  const filterTerm = filter.trim().toLowerCase();
+  const atelierItems = products.filter((item) =>
+    !filterTerm ? true : [item.title, item.details, item.productUrl].some((v) => (v || "").toLowerCase().includes(filterTerm))
+  );
 
   return (
-    <div style={css.page}>
-      <style>{`
-        .ca-grid {
-          --ca-cols: repeat(2, minmax(0, 1fr));
-          --ca-gap: 12px;
-          --ca-card-pad: 8px;
-          --ca-title-size: 13.5px;
-        }
-        @media (min-width: 640px) {
-          .ca-grid {
-            --ca-cols: repeat(3, minmax(0, 1fr));
-            --ca-gap: 16px;
-            --ca-card-pad: 11px;
-            --ca-title-size: 15px;
-          }
-        }
-        @media (min-width: 1024px) {
-          .ca-grid {
-            --ca-cols: repeat(4, minmax(0, 1fr));
-            --ca-gap: 18px;
-            --ca-card-pad: 12px;
-            --ca-title-size: 15.5px;
-          }
-        }
-      `}</style>
-
+    <div style={s.page}>
       {banner && (
-        <div
-          style={{
-            position: "fixed",
-            top: "14px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            backgroundColor: "#5A122A",
-            color: "#FFF9F5",
-            border: "1px solid #E5B869",
-            padding: "10px 18px",
-            borderRadius: "999px",
-            fontSize: "13px",
-            zIndex: 70,
-            maxWidth: "90vw",
-            textAlign: "center",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
-            ...css.sans,
-          }}
-        >
+        <div style={{ position: "fixed", top: "14px", left: "50%", transform: "translateX(-50%)", background: "#5A122A", color: "#FFF9F5", border: "1px solid #E5B869", padding: "9px 18px", borderRadius: "999px", fontSize: "13px", zIndex: 80, ...s.sans }}>
           ✦ {banner}
         </div>
       )}
 
       {cartOpen && (
-        <div style={css.modalBackdrop} onClick={() => setCartOpen(false)}>
-          <div style={css.modalCard} onClick={(e) => e.stopPropagation()}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "14px",
-              }}
-            >
-              <h2 style={{ margin: 0, fontSize: "20px", fontWeight: 500, color: "#2A0D18" }}>
-                Your Cart ({totalCartItems})
-              </h2>
+        <div style={s.backdrop} onClick={() => setCartOpen(false)}>
+          <div style={s.modal} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+              <h2 style={{ margin: 0, fontSize: "19px", fontWeight: 500 }}>Cart ({cartCount})</h2>
               <div style={{ display: "flex", gap: "8px" }}>
-                {cart.length > 0 && (
-                  <button
-                    type="button"
-                    style={css.lightPillBtn}
-                    onClick={() => {
-                      setCart([]);
-                      showBanner("Cart cleared");
-                    }}
-                  >
-                    Clear
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setCartOpen(false)}
-                  style={{
-                    background: "#F4E4DC",
-                    border: "1px solid #D4A359",
-                    borderRadius: "999px",
-                    width: "30px",
-                    height: "30px",
-                    color: "#5A122A",
-                    cursor: "pointer",
-                    fontWeight: 700,
-                  }}
-                >
-                  ✕
-                </button>
+                {cart.length > 0 && <button type="button" style={s.pillBtn} onClick={() => setCart([])}>Clear</button>}
+                <button type="button" style={s.pillBtn} onClick={() => setCartOpen(false)}>✕</button>
               </div>
             </div>
-
             {cart.length === 0 ? (
-              <p style={{ color: "#5C3A47", fontSize: "14px", ...css.sans }}>
-                Your cart is empty. Tap &ldquo;+ Cart&rdquo; on any accessory to save it here.
-              </p>
+              <p style={{ color: "#5C3A47", ...s.sans }}>Your cart is empty.</p>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-                {cart.map((entry) => (
-                  <div
-                    key={entry.id}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      padding: "10px",
-                      borderRadius: "14px",
-                      border: "1px solid #EAD6CE",
-                      backgroundColor: "#FFFFFF",
-                    }}
-                  >
-                    {entry.imageUrl && (
-                      <img
-                        src={entry.imageUrl}
-                        alt={entry.title}
-                        style={{
-                          width: "54px",
-                          height: "54px",
-                          borderRadius: "10px",
-                          objectFit: "cover",
-                          flexShrink: 0,
-                        }}
-                      />
-                    )}
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                {cart.map((item) => (
+                  <div key={item.id} style={{ display: "flex", gap: "10px", alignItems: "center", border: "1px solid #EAD6CE", borderRadius: "12px", padding: "8px", background: "#FFF" }}>
+                    {item.imageUrl && <img src={item.imageUrl} alt={item.title} style={{ width: "52px", height: "52px", objectFit: "cover", borderRadius: "8px" }} />}
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: "14px",
-                          color: "#2A0D18",
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {entry.title}
+                      <div style={{ fontSize: "14px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.title}</div>
+                      <div style={{ display: "flex", gap: "6px", alignItems: "center", marginTop: "6px", flexWrap: "wrap" }}>
+                        <button type="button" style={s.pillBtn} onClick={() => changeQty(item.id, -1)}>−</button>
+                        <span style={{ fontSize: "13px", ...s.sans }}>{item.qty}</span>
+                        <button type="button" style={s.pillBtn} onClick={() => changeQty(item.id, 1)}>+</button>
+                        {item.productUrl && <a href={item.productUrl} target="_blank" rel="noreferrer" style={{ ...s.pillBtn, textDecoration: "none" }}>Shop</a>}
+                        <button type="button" style={s.pillBtn} onClick={() => changeQty(item.id, -item.qty)}>Remove</button>
                       </div>
-                      <div style={{ display: "flex", gap: "8px", marginTop: "6px", flexWrap: "wrap" }}>
-                        <button
-                          type="button"
-                          style={css.peekBtn}
-                          onClick={() => updateCartQty(entry.id, -1)}
-                        >
-                          −
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {selected && (
+        <div style={s.backdrop} onClick={() => setSelected(null)}>
+          <div style={s.modal} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+              <span style={{ fontSize: "11px", letterSpacing: "0.18em", color: "#7C1D3E", ...s.sans }}>LOOKBOOK</span>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button type="button" style={s.pillBtn} onClick={(e) => toggleFav(selected.id, e)}>{favorites.includes(selected.id) ? "♥" : "♡"}</button>
+                <button type="button" style={s.pillBtn} onClick={() => setSelected(null)}>✕</button>
+              </div>
+            </div>
+            {selected.imageUrl && <img src={selected.imageUrl} alt={selected.title} style={{ width: "100%", maxHeight: "380px", objectFit: "cover", borderRadius: "14px", marginBottom: "12px" }} />}
+            <h2 style={{ margin: "0 0 6px", fontSize: "20px", fontWeight: 500 }}>{selected.title}</h2>
+            {selected.details && <p style={{ margin: "0 0 14px", fontSize: "13px", color: "#5C3A47", whiteSpace: "pre-line", ...s.sans }}>{selected.details}</p>}
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button type="button" style={{ ...s.pillBtn, flex: 1, padding: "11px" }} onClick={() => addCart(selected)}>+ Cart</button>
+              {normalizeUrl(selected.productUrl) && (
+                <a href={normalizeUrl(selected.productUrl)} target="_blank" rel="noreferrer" style={{ ...s.buyBtn, flex: 1 }}>Shop Piece ✦</a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {view === "boutique" && (
+        <>
+          <header style={s.header}>
+            <div style={s.inner}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <Emblem size={38} />
+                  <h1 style={s.title}>CRYSTALLINEAURA</h1>
+                </div>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                  <button type="button" style={s.pillBtn} onClick={() => setCartOpen(true)}>Cart ({cartCount})</button>
+                  <button type="button" style={{ ...s.pillBtn, opacity: 0.7 }} onClick={() => setView(unlocked ? "atelier" : "login")}>Atelier</button>
+                </div>
+              </div>
+              <div style={s.searchBox}>
+                <span style={{ color: "#8E2245" }}>⌕</span>
+                <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search jewellery, watches, bags..." style={s.searchInput} />
+                {search && <button type="button" onClick={() => setSearch("")} style={{ background: "none", border: "none", color: "#7C1D3E", cursor: "pointer", ...s.sans }}>Clear</button>}
+                <span style={{ fontSize: "12px", color: "#7C1D3E", fontWeight: 600, ...s.sans }}>{visibleItems.length}</span>
+              </div>
+            </div>
+          </header>
+
+          <main style={s.main}>
+            <div style={{ display: "flex", gap: "8px", marginBottom: "14px" }}>
+              <button type="button" style={s.pillBtn} onClick={() => setOnlySaved((p) => !p)}>
+                {onlySaved ? `♥ Saved (${favorites.length})` : `♡ Saved (${favorites.length})`}
+              </button>
+            </div>
+
+            {syncing && visibleItems.length === 0 ? (
+              <div style={{ ...s.card, textAlign: "center", padding: "36px" }}>Loading CRYSTALLINEAURA catalog...</div>
+            ) : visibleItems.length === 0 ? (
+              <div style={{ ...s.card, textAlign: "center", padding: "36px" }}>No matching pieces found.</div>
+            ) : (
+              <div style={s.grid}>
+                {visibleItems.map((item) => {
+                  const href = normalizeUrl(item.productUrl);
+                  return (
+                    <article key={item.id} style={s.card}>
+                      <div style={s.frame} onClick={() => setSelected(item)}>
+                        {item.imageUrl ? <img src={item.imageUrl} alt={item.title} style={s.img} /> : <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", color: "#7C1D3E", ...s.sans }}>No image</div>}
+                        <button type="button" onClick={(e) => toggleFav(item.id, e)} style={{ position: "absolute", top: "7px", right: "7px", ...s.pillBtn, padding: "4px 8px" }}>
+                          {favorites.includes(item.id) ? "♥" : "♡"}
                         </button>
-                        <span style={{ fontSize: "13px", alignSelf: "center", ...css.sans }}>
-                          {entry.qty}
-                        </span>
+                      </div>
+                      <h2 onClick={() => setSelected(item)} style={{ margin: "0 0 6px", fontSize: "14px", fontWeight: 500, cursor: "pointer" }}>{item.title}</h2>
+                      {item.details && <p style={{ margin: "0 0 10px", fontSize: "12px", color: "#5C3A47", flex: 1, whiteSpace: "pre-line", ...s.sans }}>{item.details}</p>}
+                      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                        {href && <a href={href} target="_blank" rel="noreferrer" style={s.buyBtn}>View Piece ✦</a>}
+                        <div style={{ display: "flex", gap: "6px" }}>
+                          <button type="button" style={{ ...s.pillBtn, flex: 1 }} onClick={() => addCart(item)}>+ Cart</button>
+                          <button type="button" style={{ ...s.pillBtn, flex: 1 }} onClick={() => setSelected(item)}>Details</button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </main>
+
+          <footer style={s.footer}>
+            <div style={{ fontSize: "12px", letterSpacing: "0.2em", color: "#5A122A", fontWeight: 600 }}>CRYSTALLINEAURA</div>
+            <div style={{ fontSize: "11px", color: "#5C3A47", marginTop: "4px", ...s.sans }}>Affiliate selections. May earn from qualifying purchases.</div>
+          </footer>
+        </>
+      )}
+
+      {view === "login" && (
+        <main style={{ ...s.main, maxWidth: "440px", paddingTop: "36px" }}>
+          <button type="button" style={{ ...s.pillBtn, marginBottom: "14px" }} onClick={() => setView("boutique")}>← Boutique</button>
+          <form onSubmit={handleLogin} style={{ ...s.card, padding: "20px", gap: "14px" }}>
+            <h2 style={{ margin: 0, fontWeight: 400, textAlign: "center" }}>Atelier Sign In</h2>
+            <input type="text" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required style={s.input} />
+            <div style={{ display: "flex", gap: "8px" }}>
+              <input type={showPass ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={s.input} />
+              <button type="button" style={s.pillBtn} onClick={() => setShowPass((p) => !p)}>{showPass ? "Hide" : "Show"}</button>
+            </div>
+            {loginErr && <div style={{ color: "#8E1B37", fontSize: "13px", ...s.sans }}>{loginErr}</div>}
+            <button type="submit" style={s.buyBtn}>Enter Atelier</button>
+          </form>
+        </main>
+      )}
+
+      {view === "atelier" && (
+        <>
+          <header style={s.header}>
+            <div style={{ ...s.inner, display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <span style={s.title}>ATELIER</span>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <button type="button" style={s.pillBtn} onClick={() => setView("boutique")}>Boutique</button>
+                <button type="button" style={s.pillBtn} onClick={() => { setUnlocked(false); setShowForm(false); setView("boutique"); }}>Lock</button>
+              </div>
+            </div>
+          </header>
+
+          <main style={s.main}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
+              <h2 style={{ margin: 0, fontWeight: 400 }}>Items ({products.length})</h2>
+              <button type="button" style={s.pillBtn} onClick={() => openForm()}>+ Add Piece</button>
+            </div>
+
+            {showForm && (
+              <form ref={formRef} onSubmit={handleSave} style={{ ...s.card, padding: "16px", gap: "10px", marginBottom: "16px" }}>
+                <input placeholder="Title & brand" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} style={s.input} />
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <button type="button" style={s.pillBtn} onClick={() => setForm((p) => ({ ...p, details: suggestTags(p.title) || p.details }))}>✦ Auto Tags</button>
+                </div>
+                <textarea placeholder="Details / tags" value={form.details} onChange={(e) => setForm((p) => ({ ...p, details: e.target.value }))} style={{ ...s.input, minHeight: "76px" }} />
+                <input type="file" accept="image/*" onChange={handleFile} style={{ fontSize: "13px", ...s.sans }} />
+                {uploading && <div style={{ fontSize: "12px", color: "#7C1D3E", ...s.sans }}>Compressing photo...</div>}
+                <input placeholder="Image URL (optional)" value={form.imageUrl} onChange={(e) => setForm((p) => ({ ...p, imageUrl: e.target.value }))} style={s.input} />
+                <input placeholder="Affiliate link (optional)" value={form.productUrl} onChange={(e) => setForm((p) => ({ ...p, productUrl: e.target.value }))} style={s.input} />
+                {formErr && <div style={{ color: "#8E1B37", fontSize: "13px", ...s.sans }}>{formErr}</div>}
+                <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+                  <button type="button" style={s.pillBtn} onClick={() => setShowForm(false)}>Cancel</button>
+                  <button type="submit" style={s.pillBtn} disabled={saving || uploading}>{saving ? "Saving..." : "Save"}</button>
+                </div>
+              </form>
+            )}
+
+            <input placeholder="Filter collection..." value={filter} onChange={(e) => setFilter(e.target.value)} style={{ ...s.input, marginBottom: "12px" }} />
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {atelierItems.map((item) => (
+                <div key={item.id} style={{ ...s.card, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+                    {item.imageUrl && <img src={item.imageUrl} alt={item.title} style={{ width: "48px", height: "48px", objectFit: "cover", borderRadius: "8px" }} />}
+                    <span style={{ fontSize: "14px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.title}</span>
+                  </div>
+                  <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
+                    <button type="button" style={s.pillBtn} onClick={() => openForm(item)}>Edit</button>
+                    <button type="button" style={s.pillBtn} onClick={() => handleDelete(item)}>Delete</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </main>
+        </>
+      )}
+    </div>
+  );
+}
